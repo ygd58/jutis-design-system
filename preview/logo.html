@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"/>
+<title>Logo & Lockup</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="../colors_and_type.css"/>
+<style>
+  html,body{margin:0;background:transparent;font-family:'Inter',system-ui}
+  :root{--lime:#dce87a;--ink:#0a0b0f;--card:#1a1d23;--line:#2e323c;--mute:#9aa1ac;--fg:#e6e8ec}
+
+  .card{
+    width:700px;padding:26px;box-sizing:border-box;color:var(--fg);position:relative;overflow:hidden;
+    background:
+      radial-gradient(1100px 280px at 110% -10%, rgba(220,232,122,.16), transparent 55%),
+      radial-gradient(500px 280px at -10% 120%, rgba(74,158,255,.08), transparent 60%),
+      linear-gradient(180deg,#1c1f25,#0e1116);
+    border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.03)
+  }
+  .card::before{content:'';position:absolute;inset:0;pointer-events:none;
+    background-image:
+      linear-gradient(to right,rgba(255,255,255,.025) 1px,transparent 1px),
+      linear-gradient(to bottom,rgba(255,255,255,.025) 1px,transparent 1px);
+    background-size:44px 44px;mask-image:radial-gradient(ellipse at center,black 30%,transparent 88%)}
+
+  .head{position:relative;display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;z-index:2}
+  .eyebrow{font:600 9px 'JetBrains Mono';letter-spacing:.28em;text-transform:uppercase;color:var(--mute);display:inline-flex;align-items:center;gap:10px}
+  .eyebrow .d{width:7px;height:7px;border-radius:9999px;background:var(--lime);box-shadow:0 0 0 3px rgba(220,232,122,.12),0 0 12px var(--lime);animation:puls 2.4s ease-in-out infinite}
+  @keyframes puls{0%,100%{box-shadow:0 0 0 3px rgba(220,232,122,.12),0 0 12px var(--lime)}50%{box-shadow:0 0 0 6px rgba(220,232,122,.05),0 0 22px var(--lime)}}
+  .eyebrow .sep{color:#4a4f5a;font-weight:400}
+  .count{font:600 10px 'JetBrains Mono';color:var(--mute);display:inline-flex;align-items:center;gap:8px}
+  .count .dot{width:4px;height:4px;background:var(--mute);border-radius:9999px}
+
+  .grid{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;z-index:2}
+  .cell{
+    position:relative;border-radius:20px;padding:14px;overflow:hidden;min-height:230px;
+    background:linear-gradient(160deg,rgba(38,42,52,.9),rgba(20,23,29,.92));
+    border:1px solid rgba(255,255,255,.06);display:flex;flex-direction:column;backdrop-filter:blur(8px)
+  }
+  .cell .corner{position:absolute;width:14px;height:14px;border:1px solid rgba(220,232,122,.35)}
+  .cell .c1{top:9px;left:9px;border-right:none;border-bottom:none}
+  .cell .c2{top:9px;right:9px;border-left:none;border-bottom:none}
+  .cell .c3{bottom:9px;left:9px;border-right:none;border-top:none}
+  .cell .c4{bottom:9px;right:9px;border-left:none;border-top:none}
+  .cell.pick{border-color:rgba(220,232,122,.35);box-shadow:0 0 0 1px rgba(220,232,122,.06),0 12px 40px -14px rgba(220,232,122,.2);background:linear-gradient(160deg,rgba(44,48,58,.95),rgba(22,25,31,.92))}
+
+  .meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;position:relative;z-index:3}
+  .idx{font:600 9px 'JetBrains Mono';color:#4a4f5a;letter-spacing:.2em;display:inline-flex;align-items:center;gap:6px}
+  .idx .n{color:var(--lime)}
+  .idx .bar{width:14px;height:1px;background:linear-gradient(90deg,var(--lime),transparent)}
+  .badge{font:600 8px 'JetBrains Mono';color:var(--lime);padding:3px 7px;border:1px solid rgba(220,232,122,.3);border-radius:9999px;background:rgba(220,232,122,.06);letter-spacing:.12em;text-transform:uppercase}
+  .pick .badge{background:var(--lime);color:var(--ink);border-color:var(--lime)}
+  .pick .badge::before{content:'★ ';letter-spacing:0}
+
+  .stage{flex:1;display:flex;align-items:center;justify-content:center;position:relative;margin:6px 0 8px}
+
+  .lbl{font:600 9px 'JetBrains Mono';color:var(--fg);letter-spacing:.22em;text-transform:uppercase}
+  .sub{font:500 9px 'JetBrains Mono';color:var(--mute);display:flex;align-items:center;gap:5px}
+  .kv{padding:3px 6px;background:rgba(10,11,15,.55);border:1px solid var(--line);border-radius:4px;letter-spacing:.05em}
+  .kv b{color:var(--fg);font-weight:600}
+  .foot{display:flex;align-items:center;justify-content:space-between}
+
+  /* =========================================================
+     Variant A · FRACTAL — identical logo nested 3x, infinite zoom
+     ========================================================= */
+  .vA .nest{position:relative;width:130px;height:130px;animation:zoomIn 6s cubic-bezier(.4,0,.6,1) infinite}
+  @keyframes zoomIn{0%{transform:scale(.4);opacity:0}12%{opacity:1}88%{opacity:1;transform:scale(2.6)}100%{transform:scale(2.6);opacity:0}}
+  .vA .nest svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .vA .l2{transform:scale(.38);opacity:.6;animation:zoomInLag 6s cubic-bezier(.4,0,.6,1) infinite;animation-delay:-2s}
+  .vA .l3{transform:scale(.14);opacity:.3;animation:zoomInLag 6s cubic-bezier(.4,0,.6,1) infinite;animation-delay:-4s}
+  @keyframes zoomInLag{0%,100%{opacity:0}50%{opacity:1}}
+  .vA .spokes{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;animation:rot 20s linear infinite;pointer-events:none}
+  @keyframes rot{to{transform:rotate(360deg)}}
+  .vA .spoke{position:absolute;width:1px;height:62px;background:linear-gradient(180deg,transparent,rgba(220,232,122,.4),transparent);transform-origin:bottom center;top:3px;left:50%}
+  .vA .glow{position:absolute;inset:-20px;background:radial-gradient(circle,rgba(220,232,122,.35),transparent 60%);filter:blur(20px);animation:glowB 3s ease-in-out infinite}
+  @keyframes glowB{0%,100%{opacity:.6;transform:scale(1)}50%{opacity:1;transform:scale(1.15)}}
+
+  /* =========================================================
+     Variant B · GENESIS (pick) — fragments fly in, lock into mark, pulse
+     ========================================================= */
+  .vB{position:relative;width:140px;height:140px}
+  .vB svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 20px rgba(220,232,122,.4))}
+  .vB .frag{transform-origin:16px 16px;animation:genesis 5s cubic-bezier(.2,.8,.2,1) infinite}
+  .vB .f1{animation-delay:0s}
+  .vB .f2{animation-delay:.08s}
+  .vB .f3{animation-delay:.16s}
+  .vB .f4{animation-delay:.24s}
+  .vB .bar{fill:var(--lime);animation:ignite 5s cubic-bezier(.2,.8,.2,1) infinite;transform-origin:16px 16px;opacity:0}
+  .vB .coreGlow{transform-origin:16px 16px;animation:coreG 5s cubic-bezier(.2,.8,.2,1) infinite;opacity:0}
+  .vB .ring{stroke:var(--lime);fill:none;transform-origin:16px 16px;animation:shockwave 5s cubic-bezier(.2,.8,.2,1) infinite;opacity:0}
+  @keyframes genesis{
+    0%{transform:translate(var(--tx,-40px),var(--ty,-40px)) rotate(var(--tr,-90deg)) scale(.5);opacity:0}
+    15%,40%{transform:translate(0,0) rotate(0) scale(1);opacity:1}
+    75%,100%{transform:translate(0,0) rotate(0) scale(1);opacity:1}
+  }
+  @keyframes ignite{
+    0%,40%{opacity:0;transform:scaleY(0)}
+    50%{opacity:1;transform:scaleY(1.2)}
+    65%,100%{opacity:1;transform:scaleY(1)}
+  }
+  @keyframes coreG{0%,45%{opacity:0;transform:scale(.4)}55%{opacity:1;transform:scale(1)}85%,100%{opacity:.4;transform:scale(1.2)}}
+  @keyframes shockwave{0%,48%{opacity:0;transform:scale(.6);stroke-width:3}55%{opacity:.9;transform:scale(1.2);stroke-width:2}80%,100%{opacity:0;transform:scale(2.4);stroke-width:.5}}
+  .vB .f1{--tx:-50px;--ty:-50px;--tr:-120deg}
+  .vB .f2{--tx:50px;--ty:-50px;--tr:100deg}
+  .vB .f3{--tx:-50px;--ty:50px;--tr:-70deg}
+  .vB .f4{--tx:50px;--ty:50px;--tr:80deg}
+
+  /* =========================================================
+     Variant C · FLUX — liquid-morphing stroke + chromatic particles
+     ========================================================= */
+  .vC{position:relative;width:140px;height:140px}
+  .vC svg{width:100%;height:100%;overflow:visible}
+  .vC .morphPath{fill:none;stroke:var(--lime);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 8px rgba(220,232,122,.6));animation:morphDraw 6s ease-in-out infinite}
+  @keyframes morphDraw{
+    0%,100%{d:path('M 4 16 Q 16 4 28 16 Q 16 28 4 16 Z')}
+    25%{d:path('M 4 4 L 28 4 L 28 28 L 4 28 Z')}
+    50%{d:path('M 16 2 L 30 16 L 16 30 L 2 16 Z')}
+    75%{d:path('M 8 8 L 24 8 L 24 24 L 8 24 Z')}
+  }
+  .vC .centerBar{fill:var(--lime);transform-origin:16px 16px;animation:cbar 6s ease-in-out infinite}
+  @keyframes cbar{
+    0%,100%{transform:rotate(0) scaleY(1)}
+    25%{transform:rotate(45deg) scaleY(.7)}
+    50%{transform:rotate(90deg) scaleY(1.1)}
+    75%{transform:rotate(135deg) scaleY(.7)}
+  }
+  .vC .halo{fill:none;stroke:rgba(220,232,122,.2);stroke-width:.5;transform-origin:16px 16px;animation:haloSpin 10s linear infinite}
+  @keyframes haloSpin{to{transform:rotate(360deg)}}
+
+  .vC .particle{position:absolute;width:4px;height:4px;border-radius:50%;background:var(--lime);top:50%;left:50%;margin:-2px 0 0 -2px;box-shadow:0 0 8px var(--lime);animation:orbit 4s linear infinite}
+  .vC .p1{animation-delay:0s}
+  .vC .p2{animation-delay:-1s;background:#4a9eff;box-shadow:0 0 8px #4a9eff;opacity:.7;width:3px;height:3px;margin:-1.5px 0 0 -1.5px}
+  .vC .p3{animation-delay:-2s;width:2px;height:2px;margin:-1px 0 0 -1px;opacity:.5}
+  .vC .p4{animation-delay:-3s;background:#fff;box-shadow:0 0 6px #fff;opacity:.6;width:2px;height:2px;margin:-1px 0 0 -1px}
+  @keyframes orbit{from{transform:rotate(0) translateX(75px) rotate(0)}to{transform:rotate(360deg) translateX(75px) rotate(-360deg)}}
+
+  /* =========================================================
+     Lockup strip + favicon ladder (row 2)
+     ========================================================= */
+  .strip{
+    position:relative;z-index:2;margin-top:12px;border-radius:20px;padding:18px 20px;overflow:hidden;
+    background:radial-gradient(600px 220px at 100% 0%, rgba(220,232,122,.18), transparent 60%),linear-gradient(160deg,rgba(48,52,62,.88),rgba(22,25,31,.92));
+    border:1px solid rgba(220,232,122,.22);
+    display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center
+  }
+  .strip::before{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(220,232,122,.08) 50%,transparent 70%);animation:stripShine 7s ease-in-out infinite}
+  @keyframes stripShine{0%,100%{transform:translateX(-60%)}50%{transform:translateX(60%)}}
+  .strip .corner{position:absolute;width:14px;height:14px;border:1px solid rgba(220,232,122,.45)}
+
+  .lockup{display:flex;align-items:center;gap:16px;position:relative}
+  .lockup .mk{width:50px;height:50px;flex-shrink:0;filter:drop-shadow(0 0 10px rgba(220,232,122,.35))}
+  .lockup .mk svg{width:100%;height:100%;overflow:visible}
+  .lockup .mk .ringA{transform-origin:16px 16px;animation:rot 14s linear infinite}
+  .lockup .mk .ringB{transform-origin:16px 16px;animation:rot 22s linear infinite reverse}
+  .lockup .mk .barM{fill:var(--lime);animation:barP 1.8s ease-in-out infinite;transform-origin:16px 16px}
+  @keyframes barP{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.55)}}
+  .divider{width:1px;height:36px;background:linear-gradient(180deg,transparent,rgba(220,232,122,.6),transparent);position:relative;flex-shrink:0}
+  .divider::after{content:'';position:absolute;left:-1px;top:50%;width:3px;height:3px;background:var(--lime);border-radius:50%;box-shadow:0 0 8px var(--lime);animation:dPulse 2s ease-in-out infinite}
+  @keyframes dPulse{0%,100%{opacity:.4;transform:translateY(-50%) scale(1)}50%{opacity:1;transform:translateY(-50%) scale(1.4)}}
+  .word{font:800 32px/1 'Plus Jakarta Sans';letter-spacing:.2em;color:var(--fg);position:relative}
+  .word .l{display:inline-block;animation:lRise .6s cubic-bezier(.2,.8,.2,1) both}
+  .word .l:nth-child(1){animation-delay:.05s}
+  .word .l:nth-child(2){animation-delay:.12s}
+  .word .l:nth-child(3){animation-delay:.19s}
+  .word .l:nth-child(4){animation-delay:.26s}
+  .word .l:nth-child(5){animation-delay:.33s}
+  @keyframes lRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+  .fav{display:flex;align-items:flex-end;gap:10px}
+  .fav .node{display:flex;flex-direction:column;align-items:center;gap:5px}
+  .fav .box{border:1px dashed rgba(255,255,255,.1);border-radius:7px;padding:3px;transition:all .3s}
+  .fav .box:hover{border-color:rgba(220,232,122,.5);box-shadow:0 0 14px rgba(220,232,122,.15)}
+  .fav svg{display:block;animation:favB 3s ease-in-out infinite}
+  .fav .node:nth-child(1) svg{animation-delay:0s}
+  .fav .node:nth-child(2) svg{animation-delay:-.4s}
+  .fav .node:nth-child(3) svg{animation-delay:-.8s}
+  .fav .node:nth-child(4) svg{animation-delay:-1.2s}
+  @keyframes favB{0%,100%{filter:drop-shadow(0 0 0 transparent)}50%{filter:drop-shadow(0 0 5px rgba(220,232,122,.9))}}
+  .fav .lblSm{font:500 8px 'JetBrains Mono';color:#5a5f6a;letter-spacing:.1em}
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="mkStatic" viewBox="0 0 32 32">
+    <g transform="translate(16 16)">
+      <rect x="-11" y="-11" width="22" height="22" fill="none" stroke="#dce87a" stroke-width="1.8" rx="5" transform="rotate(45)"/>
+      <rect x="-11" y="-11" width="22" height="22" fill="none" stroke="#e6e8ec" stroke-width="1" stroke-opacity=".15" rx="5" transform="rotate(12)"/>
+      <rect x="-2" y="-8" width="4" height="16" fill="#dce87a" rx="2"/>
+    </g>
+  </symbol>
+  <symbol id="mkNest" viewBox="0 0 32 32">
+    <g transform="translate(16 16)">
+      <rect x="-11" y="-11" width="22" height="22" fill="none" stroke="#dce87a" stroke-width="1.2" rx="5" transform="rotate(45)"/>
+      <rect x="-2" y="-8" width="4" height="16" fill="#dce87a" rx="2"/>
+    </g>
+  </symbol>
+</svg>
+
+<div class="card">
+  <div class="head">
+    <div class="eyebrow"><span class="d"></span>Logo System · Transitional Motion<span class="sep">/</span><span style="color:var(--lime)">3 concepts</span></div>
+    <div class="count"><span class="dot"></span>fractal · genesis · flux</div>
+  </div>
+
+  <div class="grid">
+    <!-- A · FRACTAL -->
+    <div class="cell">
+      <span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span>
+      <div class="meta"><div class="idx"><span class="n">A</span><span class="bar"></span>FRACTAL</div><div class="badge">Infinite</div></div>
+      <div class="stage vA">
+        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">
+          <div class="glow"></div>
+          <div class="spokes">
+            <span class="spoke" style="transform:rotate(0deg)"></span>
+            <span class="spoke" style="transform:rotate(45deg)"></span>
+            <span class="spoke" style="transform:rotate(90deg)"></span>
+            <span class="spoke" style="transform:rotate(135deg)"></span>
+            <span class="spoke" style="transform:rotate(180deg)"></span>
+            <span class="spoke" style="transform:rotate(225deg)"></span>
+            <span class="spoke" style="transform:rotate(270deg)"></span>
+            <span class="spoke" style="transform:rotate(315deg)"></span>
+          </div>
+          <div class="nest" style="position:relative">
+            <svg viewBox="0 0 32 32"><use href="#mkNest"/></svg>
+            <svg viewBox="0 0 32 32" class="l2"><use href="#mkNest"/></svg>
+            <svg viewBox="0 0 32 32" class="l3"><use href="#mkNest"/></svg>
+          </div>
+        </div>
+      </div>
+      <div class="foot"><div class="lbl">Infinite Zoom</div><div class="sub"><span class="kv"><b>6s</b> loop</span></div></div>
+    </div>
+
+    <!-- B · GENESIS (pick) -->
+    <div class="cell pick">
+      <span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span>
+      <div class="meta"><div class="idx"><span class="n">B</span><span class="bar"></span>GENESIS</div><div class="badge">Primary</div></div>
+      <div class="stage">
+        <div class="vB">
+          <svg viewBox="0 0 32 32">
+            <defs>
+              <radialGradient id="coreGrad" cx="16" cy="16" r="12" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#dce87a" stop-opacity=".9"/>
+                <stop offset="1" stop-color="#dce87a" stop-opacity="0"/>
+              </radialGradient>
+              <clipPath id="clipA"><rect x="-12" y="-12" width="12" height="12" transform="translate(16 16) rotate(45)"/></clipPath>
+              <clipPath id="clipB"><rect x="0" y="-12" width="12" height="12" transform="translate(16 16) rotate(45)"/></clipPath>
+              <clipPath id="clipC"><rect x="-12" y="0" width="12" height="12" transform="translate(16 16) rotate(45)"/></clipPath>
+              <clipPath id="clipD"><rect x="0" y="0" width="12" height="12" transform="translate(16 16) rotate(45)"/></clipPath>
+            </defs>
+            <circle class="coreGlow" cx="16" cy="16" r="12" fill="url(#coreGrad)"/>
+            <g clip-path="url(#clipA)" class="frag f1"><rect x="5" y="5" width="22" height="22" fill="none" stroke="#dce87a" stroke-width="1.8" rx="5" transform-origin="16 16" transform="rotate(45)"/></g>
+            <g clip-path="url(#clipB)" class="frag f2"><rect x="5" y="5" width="22" height="22" fill="none" stroke="#dce87a" stroke-width="1.8" rx="5" transform-origin="16 16" transform="rotate(45)"/></g>
+            <g clip-path="url(#clipC)" class="frag f3"><rect x="5" y="5" width="22" height="22" fill="none" stroke="#dce87a" stroke-width="1.8" rx="5" transform-origin="16 16" transform="rotate(45)"/></g>
+            <g clip-path="url(#clipD)" class="frag f4"><rect x="5" y="5" width="22" height="22" fill="none" stroke="#dce87a" stroke-width="1.8" rx="5" transform-origin="16 16" transform="rotate(45)"/></g>
+            <g class="frag f1" style="animation-delay:.05s"><rect x="5" y="5" width="22" height="22" fill="none" stroke="#e6e8ec" stroke-width="1" stroke-opacity=".2" rx="5" transform-origin="16 16" transform="rotate(12)"/></g>
+            <rect class="bar" x="14" y="8" width="4" height="16" rx="2"/>
+            <circle class="ring" cx="16" cy="16" r="10"/>
+          </svg>
+        </div>
+      </div>
+      <div class="foot"><div class="lbl">Assemble + Ignite</div><div class="sub"><span class="kv"><b>5s</b> · 4 shards</span></div></div>
+    </div>
+
+    <!-- C · FLUX -->
+    <div class="cell">
+      <span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span>
+      <div class="meta"><div class="idx"><span class="n">C</span><span class="bar"></span>FLUX</div><div class="badge">Alive</div></div>
+      <div class="stage">
+        <div class="vC">
+          <span class="particle p1"></span>
+          <span class="particle p2"></span>
+          <span class="particle p3"></span>
+          <span class="particle p4"></span>
+          <svg viewBox="0 0 32 32">
+            <circle class="halo" cx="16" cy="16" r="14" stroke-dasharray="1 3"/>
+            <circle class="halo" cx="16" cy="16" r="11" stroke-dasharray="2 4"/>
+            <path class="morphPath" d="M 4 16 Q 16 4 28 16 Q 16 28 4 16 Z"/>
+            <rect class="centerBar" x="14" y="8" width="4" height="16" rx="2"/>
+          </svg>
+        </div>
+      </div>
+      <div class="foot"><div class="lbl">Shape-morph</div><div class="sub"><span class="kv"><b>6s</b> · liquid</span></div></div>
+    </div>
+  </div>
+
+  <!-- Lockup strip -->
+  <div class="strip">
+    <span class="corner" style="top:9px;left:9px;border-right:none;border-bottom:none"></span>
+    <span class="corner" style="top:9px;right:9px;border-left:none;border-bottom:none"></span>
+    <span class="corner" style="bottom:9px;left:9px;border-right:none;border-top:none"></span>
+    <span class="corner" style="bottom:9px;right:9px;border-left:none;border-top:none"></span>
+
+    <div class="lockup">
+      <div class="mk">
+        <svg viewBox="0 0 32 32">
+          <g class="ringA"><rect x="5" y="5" width="22" height="22" fill="none" stroke="#dce87a" stroke-width="1.8" rx="5" transform-origin="16 16" transform="rotate(45)"/></g>
+          <g class="ringB"><rect x="5" y="5" width="22" height="22" fill="none" stroke="#e6e8ec" stroke-width="1" stroke-opacity=".2" rx="5" transform-origin="16 16" transform="rotate(12)"/></g>
+          <rect class="barM" x="14" y="8" width="4" height="16" rx="2"/>
+        </svg>
+      </div>
+      <div class="divider"></div>
+      <div class="word"><span class="l">J</span><span class="l">U</span><span class="l">T</span><span class="l">I</span><span class="l">S</span></div>
+    </div>
+
+    <div class="fav">
+      <div class="node"><div class="box"><svg width="16" height="16"><use href="#mkStatic"/></svg></div><div class="lblSm">16</div></div>
+      <div class="node"><div class="box"><svg width="22" height="22"><use href="#mkStatic"/></svg></div><div class="lblSm">24</div></div>
+      <div class="node"><div class="box"><svg width="30" height="30"><use href="#mkStatic"/></svg></div><div class="lblSm">32</div></div>
+      <div class="node"><div class="box"><svg width="40" height="40"><use href="#mkStatic"/></svg></div><div class="lblSm">48</div></div>
+    </div>
+  </div>
+</div>
+</body></html>

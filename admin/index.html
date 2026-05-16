@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="tr"><head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Jutis Click · Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#030407;--bg2:#070912;--panel:#0c0f17;--panel2:#11151f;--panel3:#161b27;
+  --line:rgba(220,232,122,.08);--line2:rgba(255,255,255,.06);--line3:rgba(255,255,255,.12);
+  --lime:#dce87a;--lime2:#c4d35e;--ink:#030407;
+  --fg:#e6e8ec;--mute:#6b7180;--dim:#3a3f4b;
+  --green:#4ade80;--red:#ff4466;--blue:#5b8def;--amber:#f5a524;
+}
+html,body{min-height:100vh;background:var(--bg);color:var(--fg);font-family:'Inter',system-ui;font-feature-settings:'cv11','ss01'}
+
+.field{position:fixed;inset:0;z-index:0;pointer-events:none}
+.field::before{content:'';position:absolute;inset:0;background:
+  radial-gradient(ellipse 60% 40% at 80% 10%,rgba(220,232,122,.05),transparent 60%),
+  radial-gradient(ellipse 50% 30% at 10% 90%,rgba(91,141,239,.04),transparent 60%)}
+.field::after{content:'';position:absolute;inset:0;
+  background-image:linear-gradient(rgba(220,232,122,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(220,232,122,.018) 1px,transparent 1px);
+  background-size:32px 32px;mask:radial-gradient(ellipse 100% 70% at 50% 50%,black,transparent 80%)}
+
+.app{position:relative;z-index:2;display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+
+/* ── Sidebar ─────────────────────────── */
+.sb{background:var(--bg2);border-right:1px solid var(--line);display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.sb-brand{padding:22px 22px 18px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line2)}
+.sb-mark{width:36px;height:36px;border-radius:10px;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px -8px rgba(220,232,122,.2)}
+.sb-name{font:800 13px/1 'Plus Jakarta Sans';letter-spacing:.22em;color:var(--fg)}
+.sb-sub{font:600 9px/1 'JetBrains Mono';color:var(--mute);margin-top:4px;letter-spacing:.18em;text-transform:uppercase}
+
+.sb-section{padding:18px 14px 6px;font:600 9px 'JetBrains Mono';color:var(--dim);letter-spacing:.22em;text-transform:uppercase}
+.sb-nav{padding:0 10px;display:flex;flex-direction:column;gap:2px}
+.sb-item{display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:9px;color:var(--mute);cursor:pointer;font:500 13px 'Inter';transition:all .15s;text-decoration:none}
+.sb-item:hover{background:var(--panel);color:var(--fg)}
+.sb-item.on{background:rgba(220,232,122,.08);color:var(--lime);box-shadow:inset 2px 0 0 var(--lime)}
+.sb-item .ic{width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center}
+.sb-item .badge{margin-left:auto;font:700 9px 'JetBrains Mono';padding:2px 7px;border-radius:9999px;background:var(--lime);color:var(--ink);letter-spacing:.04em}
+.sb-item .dot{margin-left:auto;width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green)}
+
+.sb-foot{margin-top:auto;padding:14px;border-top:1px solid var(--line2);display:flex;align-items:center;gap:10px}
+.sb-av{width:32px;height:32px;border-radius:50%;background:rgba(220,232,122,.15);color:var(--lime);display:flex;align-items:center;justify-content:center;font:800 11px 'Plus Jakarta Sans'}
+.sb-mail{flex:1;min-width:0}
+.sb-mail-n{font:600 12px 'Inter';color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb-mail-r{font:600 9px 'JetBrains Mono';color:var(--mute);letter-spacing:.12em;text-transform:uppercase;margin-top:2px}
+
+/* ── Main ───────────────────────────── */
+.main{display:flex;flex-direction:column;min-width:0}
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:16px;padding:14px 28px;background:rgba(3,4,7,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line2)}
+.bc{font:600 11px 'JetBrains Mono';color:var(--mute);letter-spacing:.14em;text-transform:uppercase}
+.bc .sep{color:var(--dim);margin:0 8px}
+.bc .cur{color:var(--fg)}
+.tb-search{margin-left:auto;display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:9px;background:var(--panel);border:1px solid var(--line2);min-width:260px}
+.tb-search input{flex:1;background:transparent;border:none;outline:none;color:var(--fg);font:500 12px 'Inter'}
+.tb-search input::placeholder{color:var(--mute)}
+.tb-search kbd{font:600 10px 'JetBrains Mono';color:var(--mute);padding:2px 6px;background:var(--bg);border:1px solid var(--line2);border-radius:4px}
+.tb-btn{padding:7px 9px;background:var(--panel);border:1px solid var(--line2);border-radius:9px;cursor:pointer;color:var(--mute)}
+.tb-btn:hover{color:var(--lime);border-color:rgba(220,232,122,.2)}
+.tb-status{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:9999px;background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.2);font:700 10px 'JetBrains Mono';color:var(--green);letter-spacing:.12em;text-transform:uppercase}
+.tb-status .d{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:dot 2s ease-in-out infinite}
+@keyframes dot{50%{opacity:.4}}
+
+/* ── Page ───────────────────────────── */
+.page{padding:24px 28px 60px;display:flex;flex-direction:column;gap:24px}
+.h-page{display:flex;align-items:flex-end;justify-content:space-between;gap:24px}
+.h-page h1{font:800 26px 'Plus Jakarta Sans';letter-spacing:-.02em;color:var(--fg)}
+.h-page p{font:500 13px 'Inter';color:var(--mute);margin-top:6px;max-width:560px}
+.h-page-acts{display:flex;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:9px;border:1px solid var(--line2);background:var(--panel);color:var(--fg);font:600 12px 'Inter';cursor:pointer;letter-spacing:.02em;transition:all .15s}
+.btn:hover{border-color:rgba(220,232,122,.25);color:var(--lime)}
+.btn-pri{background:var(--lime);color:var(--ink);border-color:var(--lime);font-weight:700}
+.btn-pri:hover{background:var(--lime2);color:var(--ink)}
+.btn-danger{color:var(--red);border-color:rgba(255,68,102,.25)}
+.btn-danger:hover{background:rgba(255,68,102,.08);color:var(--red)}
+
+/* ── Cards ──────────────────────────── */
+.card{background:var(--panel);border:1px solid var(--line2);border-radius:14px}
+.card-h{padding:16px 20px;border-bottom:1px solid var(--line2);display:flex;align-items:center;justify-content:space-between}
+.card-h h3{font:700 13px 'Plus Jakarta Sans';letter-spacing:.02em;color:var(--fg)}
+.card-h .meta{font:600 10px 'JetBrains Mono';color:var(--mute);letter-spacing:.14em;text-transform:uppercase}
+
+/* KPI Grid */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.kpi{padding:18px 20px;border-radius:14px;background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line2);position:relative;overflow:hidden}
+.kpi::before{content:'';position:absolute;top:-30px;right:-30px;width:100px;height:100px;background:radial-gradient(circle,rgba(220,232,122,.1),transparent 60%);filter:blur(14px)}
+.kpi-l{font:600 10px 'JetBrains Mono';color:var(--mute);letter-spacing:.16em;text-transform:uppercase}
+.kpi-v{font:800 28px 'Plus Jakarta Sans';letter-spacing:-.02em;color:var(--fg);margin-top:8px;font-variant-numeric:tabular-nums}
+.kpi-d{display:flex;align-items:center;gap:5px;margin-top:6px;font:600 11px 'JetBrains Mono'}
+.kpi-d.up{color:var(--green)}
+.kpi-d.dn{color:var(--red)}
+.kpi-d.flat{color:var(--mute)}
+.kpi-ico{position:absolute;top:18px;right:18px;width:32px;height:32px;border-radius:9px;background:rgba(220,232,122,.08);border:1px solid rgba(220,232,122,.18);display:flex;align-items:center;justify-content:center}
+
+/* Two-col layout */
+.row-2{display:grid;grid-template-columns:1.4fr 1fr;gap:18px}
+
+/* User table */
+.tbl{width:100%;border-collapse:collapse}
+.tbl thead{background:var(--bg2)}
+.tbl th{font:700 10px 'JetBrains Mono';color:var(--mute);letter-spacing:.16em;text-transform:uppercase;padding:11px 16px;text-align:left;border-bottom:1px solid var(--line2)}
+.tbl td{padding:13px 16px;border-bottom:1px solid var(--line2);font:500 13px 'Inter';color:var(--fg);font-variant-numeric:tabular-nums}
+.tbl tbody tr:hover{background:rgba(255,255,255,.015)}
+.u-cell{display:flex;align-items:center;gap:10px}
+.u-av{width:30px;height:30px;border-radius:50%;background:rgba(220,232,122,.12);color:var(--lime);display:flex;align-items:center;justify-content:center;font:800 11px 'Plus Jakarta Sans'}
+.u-name{font:600 13px 'Inter';color:var(--fg)}
+.u-id{font:500 10px 'JetBrains Mono';color:var(--mute);margin-top:1px}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:9999px;font:700 9px 'JetBrains Mono';letter-spacing:.14em;text-transform:uppercase}
+.pill.active{background:rgba(74,222,128,.08);color:var(--green);border:1px solid rgba(74,222,128,.2)}
+.pill.banned{background:rgba(255,68,102,.08);color:var(--red);border:1px solid rgba(255,68,102,.2)}
+.pill.warn{background:rgba(245,165,36,.08);color:var(--amber);border:1px solid rgba(245,165,36,.22)}
+.pill .d{width:5px;height:5px;border-radius:50%;background:currentColor}
+.row-acts{display:flex;gap:5px;justify-content:flex-end}
+.icbtn{width:28px;height:28px;border-radius:7px;background:transparent;border:1px solid var(--line2);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--mute);transition:all .15s}
+.icbtn:hover{color:var(--lime);border-color:rgba(220,232,122,.25)}
+.icbtn.danger:hover{color:var(--red);border-color:rgba(255,68,102,.25)}
+
+/* Filters */
+.filters{padding:12px 16px;display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line2);flex-wrap:wrap}
+.flt{display:flex;align-items:center;gap:6px;padding:6px 11px;background:var(--bg2);border:1px solid var(--line2);border-radius:8px;font:600 11px 'Inter';color:var(--mute);cursor:pointer}
+.flt:hover{color:var(--fg);border-color:var(--line3)}
+.flt.on{background:rgba(220,232,122,.08);border-color:rgba(220,232,122,.25);color:var(--lime)}
+.flt-input{flex:1;min-width:180px;padding:7px 12px;background:var(--bg2);border:1px solid var(--line2);border-radius:8px;color:var(--fg);font:500 12px 'Inter';outline:none}
+.flt-input:focus{border-color:rgba(220,232,122,.4)}
+
+.tbl-foot{padding:12px 16px;display:flex;align-items:center;justify-content:space-between;font:600 10px 'JetBrains Mono';color:var(--mute);letter-spacing:.1em;text-transform:uppercase}
+.pgn{display:flex;gap:4px}
+.pg{padding:5px 10px;background:transparent;border:1px solid var(--line2);border-radius:6px;color:var(--mute);font:600 11px 'JetBrains Mono';cursor:pointer}
+.pg.on{background:rgba(220,232,122,.08);border-color:rgba(220,232,122,.25);color:var(--lime)}
+.pg:hover:not(.on){color:var(--fg)}
+
+/* Settings form */
+.set-grid{padding:20px;display:grid;gap:18px}
+.set-row{display:grid;grid-template-columns:1.5fr 1fr;gap:24px;padding-bottom:18px;border-bottom:1px dashed var(--line2)}
+.set-row:last-child{border-bottom:none;padding-bottom:0}
+.set-l{display:flex;flex-direction:column;gap:4px}
+.set-l label{font:600 13px 'Plus Jakarta Sans';color:var(--fg);letter-spacing:.01em}
+.set-l p{font:400 12px 'Inter';color:var(--mute);line-height:1.5}
+.set-r{display:flex;align-items:center;gap:8px}
+.input{padding:10px 12px;background:var(--bg2);border:1px solid var(--line2);border-radius:9px;color:var(--fg);font:600 13px 'JetBrains Mono';outline:none;width:100%;font-variant-numeric:tabular-nums;transition:border-color .15s}
+.input:focus{border-color:rgba(220,232,122,.4)}
+.input-unit{font:600 11px 'JetBrains Mono';color:var(--mute);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.toggle{position:relative;width:42px;height:24px;border-radius:9999px;background:var(--line2);cursor:pointer;transition:background .2s}
+.toggle.on{background:var(--lime)}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .2s cubic-bezier(.2,.8,.2,1)}
+.toggle.on::after{left:21px}
+
+/* Live preview */
+.preview{padding:20px;background:var(--bg2);border-top:1px solid var(--line2)}
+.preview-l{font:600 10px 'JetBrains Mono';color:var(--mute);letter-spacing:.16em;text-transform:uppercase;margin-bottom:10px}
+.preview-vals{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.pv{padding:11px 14px;background:var(--panel);border:1px solid var(--line2);border-radius:10px}
+.pv-k{font:600 9px 'JetBrains Mono';color:var(--mute);letter-spacing:.14em;text-transform:uppercase;margin-bottom:4px}
+.pv-v{font:700 16px 'Plus Jakarta Sans';color:var(--lime);font-variant-numeric:tabular-nums}
+
+/* API panel */
+.api{padding:20px;display:flex;flex-direction:column;gap:14px}
+.api-block{padding:14px;background:var(--bg);border:1px solid var(--line2);border-radius:10px;font:500 11px 'JetBrains Mono';color:var(--fg);overflow-x:auto;line-height:1.6}
+.api-block .k{color:var(--blue)}
+.api-block .s{color:var(--lime)}
+.api-block .c{color:var(--mute)}
+.api-block .n{color:var(--amber)}
+.api-row{display:flex;align-items:center;gap:10px}
+.api-method{font:700 10px 'JetBrains Mono';padding:4px 9px;border-radius:5px;letter-spacing:.1em}
+.api-method.post{background:rgba(91,141,239,.12);color:var(--blue);border:1px solid rgba(91,141,239,.25)}
+.api-method.get{background:rgba(74,222,128,.1);color:var(--green);border:1px solid rgba(74,222,128,.22)}
+.api-path{font:600 12px 'JetBrains Mono';color:var(--fg)}
+
+/* Activity feed */
+.feed{padding:6px}
+.feed-item{display:flex;gap:12px;padding:12px;border-radius:10px;transition:background .15s}
+.feed-item:hover{background:rgba(255,255,255,.015)}
+.feed-dot{width:8px;height:8px;border-radius:50%;margin-top:6px;flex-shrink:0;box-shadow:0 0 6px currentColor}
+.feed-dot.lime{background:var(--lime);color:var(--lime)}
+.feed-dot.green{background:var(--green);color:var(--green)}
+.feed-dot.amber{background:var(--amber);color:var(--amber)}
+.feed-dot.blue{background:var(--blue);color:var(--blue)}
+.feed-dot.red{background:var(--red);color:var(--red)}
+.feed-c{flex:1;min-width:0}
+.feed-msg{font:500 12px 'Inter';color:var(--fg);line-height:1.45}
+.feed-msg b{color:var(--lime);font-weight:600}
+.feed-t{font:500 10px 'JetBrains Mono';color:var(--mute);margin-top:3px;letter-spacing:.08em}
+
+/* Chart */
+.chart{padding:20px;height:240px;position:relative}
+.chart svg{width:100%;height:100%}
+.chart-overlay{position:absolute;top:20px;left:20px;display:flex;gap:14px}
+.cl{display:flex;align-items:center;gap:5px;font:600 11px 'JetBrains Mono';color:var(--mute);letter-spacing:.08em}
+.cl::before{content:'';width:8px;height:2px;border-radius:1px;background:currentColor}
+.cl.lime{color:var(--lime)}
+.cl.blue{color:var(--blue)}
+
+/* Range slider */
+.slider{flex:1;position:relative;height:6px;background:var(--line2);border-radius:9999px}
+.slider-fill{position:absolute;left:0;top:0;height:100%;background:var(--lime);border-radius:9999px}
+.slider-thumb{position:absolute;top:-5px;width:16px;height:16px;border-radius:50%;background:var(--lime);border:2px solid var(--bg);box-shadow:0 2px 8px rgba(220,232,122,.4)}
+</style>
+</head>
+<body>
+<div class="field"></div>
+
+<div class="app">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sb">
+    <div class="sb-brand">
+      <div class="sb-mark">
+        <svg width="20" height="20" viewBox="0 0 32 32">
+          <g transform="translate(16 16)">
+            <rect x="-11" y="-11" width="22" height="22" fill="none" stroke="#dce87a" stroke-width="2" rx="5" transform="rotate(45)"/>
+            <rect x="-2" y="-8" width="4" height="16" fill="#dce87a" rx="2"/>
+          </g>
+        </svg>
+      </div>
+      <div>
+        <div class="sb-name">JUTIS</div>
+        <div class="sb-sub">Click · Admin</div>
+      </div>
+    </div>
+
+    <div class="sb-section">Overview</div>
+    <nav class="sb-nav">
+      <a class="sb-item on">
+        <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h8V3H3zm0 8h8v-6H3zm10 0h8V11h-8zm0-18v6h8V3z"/></svg></span>
+        Dashboard
+      </a>
+      <a class="sb-item">
+        <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg></span>
+        Analytics
+      </a>
+    </nav>
+
+    <div class="sb-section">Game</div>
+    <nav class="sb-nav">
+      <a class="sb-item">
+        <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3 1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg></span>
+        Users
+        <span class="badge">2,481</span>
+      </a>
+      <a class="sb-item">
+        <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></span>
+        Click Settings
+        <span class="dot"></span>
+      </a>
+      <a class="sb-item">
+        <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6.99 11L3 15l3.99 4v-3H14v-2H6.99zM21 9l-3.99-4v3H10v2h7.01v3z"/></svg></span>
+        XP Swap
+      </a>
+      <a class="sb-item">
+        <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9z"/></svg></span>
+        Leaderboard
+      </a>
+    </nav>
+
+    <div class="sb-section">System</div>
+    <nav class="sb-nav">
+      <a class="sb-item">
+        <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-7"/></svg></span>
+        Vault API
+      </a>
+      <a class="sb-item">
+        <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8z"/></svg></span>
+        Audit Log
+      </a>
+      <a class="sb-item">
+        <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8zM6 20V4h7v5h5v11z"/></svg></span>
+        Settings
+      </a>
+    </nav>
+
+    <div class="sb-foot">
+      <div class="sb-av">JN</div>
+      <div class="sb-mail">
+        <div class="sb-mail-n">jutis-admin@neturion</div>
+        <div class="sb-mail-r">Owner</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── Main ── -->
+  <main class="main">
+    <div class="topbar">
+      <div class="bc">Admin <span class="sep">/</span> <span class="cur">Dashboard</span></div>
+      <div class="tb-search">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6b7180" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input placeholder="Kullanıcı, ID veya cüzdan ara..." />
+        <kbd>⌘K</kbd>
+      </div>
+      <button class="tb-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1z"/></svg>
+      </button>
+      <div class="tb-status"><span class="d"></span>Sistem Sağlıklı</div>
+    </div>
+
+    <div class="page">
+
+      <!-- Header -->
+      <div class="h-page">
+        <div>
+          <h1>Click Game Control</h1>
+          <p>Tüm oyuncuları, klik ayarlarını ve XP swap akışını tek panelden yönet. Değişiklikler oyun sunucusuna canlı yansır.</p>
+        </div>
+        <div class="h-page-acts">
+          <button class="btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19 9h-4V3H9v6H5l7 7zM5 18v2h14v-2z"/></svg>
+            Export CSV
+          </button>
+          <button class="btn-pri btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/></svg>
+            Yeni Kullanıcı
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI ROW -->
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-ico">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#dce87a"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+          </div>
+          <div class="kpi-l">Toplam Kullanıcı</div>
+          <div class="kpi-v">2,481</div>
+          <div class="kpi-d up">↑ +124 son 24 saat</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-ico">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#dce87a"><path d="M9 11.24V7.5C9 6.12 10.12 5 11.5 5S14 6.12 14 7.5v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63l-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v10.74l-3.43-.72c-.08-.01-.15-.03-.24-.03-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38z"/></svg>
+          </div>
+          <div class="kpi-l">Bugünkü Klik</div>
+          <div class="kpi-v">1.84<span style="color:var(--mute);font-size:18px"> M</span></div>
+          <div class="kpi-d up">↑ +18.2% dünden</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-ico">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#dce87a"><path d="M12 2L4 5v6c0 5.55 3.84 10.74 8 12 4.16-1.26 8-6.45 8-12V5z"/></svg>
+          </div>
+          <div class="kpi-l">Aktif XP Stoğu</div>
+          <div class="kpi-v">18,420</div>
+          <div class="kpi-d flat">→ Vault'a hazır</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-ico">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#dce87a"><path d="M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.11 0 2-.9 2-2V5c0-1.1-.89-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8z"/></svg>
+          </div>
+          <div class="kpi-l">Bugünkü Swap</div>
+          <div class="kpi-v">247</div>
+          <div class="kpi-d up">↑ +12 saatte</div>
+        </div>
+      </div>
+
+      <!-- ANALYTICS + FEED -->
+      <div class="row-2">
+        <div class="card">
+          <div class="card-h">
+            <h3>Klik Aktivitesi · 24 Saat</h3>
+            <div class="meta">Live · 30s update</div>
+          </div>
+          <div class="chart">
+            <div class="chart-overlay">
+              <div class="cl lime">Klik / saat</div>
+              <div class="cl blue">XP swap</div>
+            </div>
+            <svg viewBox="0 0 800 200" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#dce87a" stop-opacity=".25"/>
+                  <stop offset="100%" stop-color="#dce87a" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <!-- grid -->
+              <line x1="0" y1="50" x2="800" y2="50" stroke="rgba(255,255,255,.04)"/>
+              <line x1="0" y1="100" x2="800" y2="100" stroke="rgba(255,255,255,.04)"/>
+              <line x1="0" y1="150" x2="800" y2="150" stroke="rgba(255,255,255,.04)"/>
+              <!-- area -->
+              <path d="M0,150 L60,140 L120,130 L180,110 L240,95 L300,80 L360,90 L420,70 L480,55 L540,65 L600,40 L660,50 L720,30 L800,20 L800,200 L0,200 Z" fill="url(#g1)"/>
+              <!-- line lime -->
+              <path d="M0,150 L60,140 L120,130 L180,110 L240,95 L300,80 L360,90 L420,70 L480,55 L540,65 L600,40 L660,50 L720,30 L800,20" stroke="#dce87a" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- line blue -->
+              <path d="M0,170 L60,165 L120,160 L180,150 L240,145 L300,135 L360,140 L420,130 L480,115 L540,120 L600,105 L660,100 L720,90 L800,85" stroke="#5b8def" stroke-width="2" fill="none" stroke-dasharray="4 4"/>
+              <!-- dot -->
+              <circle cx="800" cy="20" r="4" fill="#dce87a"/>
+              <circle cx="800" cy="20" r="8" fill="#dce87a" opacity=".25"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h">
+            <h3>Canlı Aktivite</h3>
+            <div class="meta">Last 5 min</div>
+          </div>
+          <div class="feed">
+            <div class="feed-item"><div class="feed-dot lime"></div><div class="feed-c"><div class="feed-msg"><b>@ahmet_x</b> 1,250 klik biriktirdi</div><div class="feed-t">9 sn önce · session</div></div></div>
+            <div class="feed-item"><div class="feed-dot green"></div><div class="feed-c"><div class="feed-msg"><b>@mete99</b> 5,000 klik → 50 XP'ye çevirdi</div><div class="feed-t">23 sn önce · swap</div></div></div>
+            <div class="feed-item"><div class="feed-dot blue"></div><div class="feed-c"><div class="feed-msg">Vault API <b>POST /xp/transfer</b> ok (200)</div><div class="feed-t">41 sn önce · vault</div></div></div>
+            <div class="feed-item"><div class="feed-dot lime"></div><div class="feed-c"><div class="feed-msg">Yeni kayıt: <b>@neturion_yld</b></div><div class="feed-t">1 dk önce · register</div></div></div>
+            <div class="feed-item"><div class="feed-dot amber"></div><div class="feed-c"><div class="feed-msg"><b>@speedclick</b> rate-limit'e takıldı (cooldown 5s)</div><div class="feed-t">2 dk önce · throttle</div></div></div>
+            <div class="feed-item"><div class="feed-dot red"></div><div class="feed-c"><div class="feed-msg"><b>@spam_user_19</b> pasife alındı (otomatik)</div><div class="feed-t">3 dk önce · ban</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CLICK SETTINGS (the key one) -->
+      <div class="card">
+        <div class="card-h">
+          <h3>⚙️ Click Settings · Canlı Yayın</h3>
+          <div class="meta">Auto-deploy · saved 12s ago</div>
+        </div>
+
+        <div class="set-grid">
+          <div class="set-row">
+            <div class="set-l">
+              <label>Klik Cooldown (saniye)</label>
+              <p>İki klik arasında zorunlu bekleme. 0 = serbest tıklama, daha yüksek değerle bot/spam azalır. Oyuncuya canlı yansır.</p>
+            </div>
+            <div class="set-r">
+              <input class="input" type="number" value="5" min="0" max="60"/>
+              <span class="input-unit">SN</span>
+            </div>
+          </div>
+
+          <div class="set-row">
+            <div class="set-l">
+              <label>Klik Başına Puan</label>
+              <p>Her tıklamada eklenen <code style="color:var(--lime);background:rgba(220,232,122,.06);padding:1px 5px;border-radius:3px;font-family:'JetBrains Mono'">click_score</code>. Crit ve combo bunun katı olarak hesaplanır.</p>
+            </div>
+            <div class="set-r">
+              <input class="input" type="number" value="1"/>
+              <span class="input-unit">PUAN</span>
+            </div>
+          </div>
+
+          <div class="set-row">
+            <div class="set-l">
+              <label>Günlük Klik Limiti</label>
+              <p>Bir oyuncunun 24 saatte yapabileceği maksimum tıklama. Limit dolunca enerji barı kilitlenir.</p>
+            </div>
+            <div class="set-r">
+              <input class="input" type="number" value="1000"/>
+              <span class="input-unit">KLİK / GÜN</span>
+            </div>
+          </div>
+
+          <div class="set-row">
+            <div class="set-l">
+              <label>Klik → XP Dönüşüm Oranı</label>
+              <p>Kaç klik 1 XP'ye dönüşür? Yüksek değer XP'yi nadir/değerli yapar. Swap ekranında oyuncuya gösterilir.</p>
+            </div>
+            <div class="set-r">
+              <input class="input" type="number" value="100"/>
+              <span class="input-unit">KLİK = 1 XP</span>
+            </div>
+          </div>
+
+          <div class="set-row">
+            <div class="set-l">
+              <label>Otomatik Swap</label>
+              <p>Eşik aşılınca <b>klikleri otomatik XP'ye</b> çevir. Kapalıysa oyuncu kendi profilinden manuel çevirir.</p>
+            </div>
+            <div class="set-r" style="justify-content:flex-end">
+              <span style="font:600 11px 'JetBrains Mono';color:var(--mute);letter-spacing:.12em;text-transform:uppercase">Manual</span>
+              <div class="toggle"></div>
+            </div>
+          </div>
+
+          <div class="set-row">
+            <div class="set-l">
+              <label>Bakım Modu</label>
+              <p>Aktifken tüm istemcilerde oyun pause olur, banner görünür. Lansman / migrasyon / hotfix için.</p>
+            </div>
+            <div class="set-r" style="justify-content:flex-end">
+              <span class="pill warn"><span class="d"></span>OFF</span>
+              <div class="toggle"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="preview">
+          <div class="preview-l">📡 Canlı Önizleme · oyuncu şu an bunu görüyor</div>
+          <div class="preview-vals">
+            <div class="pv"><div class="pv-k">Cooldown</div><div class="pv-v">5.0 s</div></div>
+            <div class="pv"><div class="pv-k">Per Click</div><div class="pv-v">+1</div></div>
+            <div class="pv"><div class="pv-k">Daily Max</div><div class="pv-v">1,000</div></div>
+            <div class="pv"><div class="pv-k">Swap Rate</div><div class="pv-v">100:1</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- USERS TABLE -->
+      <div class="card">
+        <div class="card-h">
+          <h3>👥 Kullanıcı Yönetimi · 2,481 kayıt</h3>
+          <div class="meta">son güncelleme: az önce</div>
+        </div>
+        <div class="filters">
+          <input class="flt-input" placeholder="Kullanıcı adı veya ID ara..."/>
+          <div class="flt on">Tümü <span style="color:var(--dim);margin-left:4px">2,481</span></div>
+          <div class="flt">Aktif <span style="color:var(--dim);margin-left:4px">2,394</span></div>
+          <div class="flt">Pasif <span style="color:var(--dim);margin-left:4px">87</span></div>
+          <div class="flt">⚡ Top 100</div>
+          <div class="flt">Bugün kayıt</div>
+        </div>
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Kullanıcı</th>
+              <th>Kayıt</th>
+              <th style="text-align:right">Toplam Klik</th>
+              <th style="text-align:right">XP Bakiye</th>
+              <th>Durum</th>
+              <th style="text-align:right">Aksiyon</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><div class="u-cell"><div class="u-av">AX</div><div><div class="u-name">@ahmet_x</div><div class="u-id">u_8f2a9c…</div></div></div></td>
+              <td><span style="color:var(--mute)">12 May 2026 · 14:22</span></td>
+              <td style="text-align:right"><b style="color:var(--lime)">847,210</b></td>
+              <td style="text-align:right">1,248 XP</td>
+              <td><span class="pill active"><span class="d"></span>Aktif</span></td>
+              <td><div class="row-acts">
+                <button class="icbtn" title="Detay"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zm0 12.5c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg></button>
+                <button class="icbtn" title="XP yolla"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg></button>
+                <button class="icbtn danger" title="Pasife al"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM4 12c0-4.42 3.58-8 8-8 1.85 0 3.55.63 4.9 1.68L5.68 16.9C4.63 15.55 4 13.85 4 12z"/></svg></button>
+              </div></td>
+            </tr>
+            <tr>
+              <td><div class="u-cell"><div class="u-av">M9</div><div><div class="u-name">@mete99</div><div class="u-id">u_e1c4a7…</div></div></div></td>
+              <td><span style="color:var(--mute)">10 May 2026 · 09:14</span></td>
+              <td style="text-align:right"><b style="color:var(--lime)">612,440</b></td>
+              <td style="text-align:right">980 XP</td>
+              <td><span class="pill active"><span class="d"></span>Aktif</span></td>
+              <td><div class="row-acts">
+                <button class="icbtn"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zm0 12.5c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg></button>
+                <button class="icbtn"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg></button>
+                <button class="icbtn danger"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM4 12c0-4.42 3.58-8 8-8 1.85 0 3.55.63 4.9 1.68L5.68 16.9C4.63 15.55 4 13.85 4 12z"/></svg></button>
+              </div></td>
+            </tr>
+            <tr>
+              <td><div class="u-cell"><div class="u-av">SP</div><div><div class="u-name">@speedclick</div><div class="u-id">u_72b8d3…</div></div></div></td>
+              <td><span style="color:var(--mute)">8 May 2026 · 22:48</span></td>
+              <td style="text-align:right"><b style="color:var(--lime)">408,150</b></td>
+              <td style="text-align:right">520 XP</td>
+              <td><span class="pill warn"><span class="d"></span>Throttled</span></td>
+              <td><div class="row-acts">
+                <button class="icbtn"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zm0 12.5c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg></button>
+                <button class="icbtn"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg></button>
+                <button class="icbtn danger"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM4 12c0-4.42 3.58-8 8-8 1.85 0 3.55.63 4.9 1.68L5.68 16.9C4.63 15.55 4 13.85 4 12z"/></svg></button>
+              </div></td>
+            </tr>
+            <tr>
+              <td><div class="u-cell"><div class="u-av">NY</div><div><div class="u-name">@neturion_yld</div><div class="u-id">u_3d9f6e…</div></div></div></td>
+              <td><span style="color:var(--mute)">az önce</span></td>
+              <td style="text-align:right">128</td>
+              <td style="text-align:right">0 XP</td>
+              <td><span class="pill active"><span class="d"></span>Aktif</span></td>
+              <td><div class="row-acts">
+                <button class="icbtn"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zm0 12.5c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg></button>
+                <button class="icbtn"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg></button>
+                <button class="icbtn danger"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM4 12c0-4.42 3.58-8 8-8 1.85 0 3.55.63 4.9 1.68L5.68 16.9C4.63 15.55 4 13.85 4 12z"/></svg></button>
+              </div></td>
+            </tr>
+            <tr>
+              <td><div class="u-cell"><div class="u-av">S1</div><div><div class="u-name">@spam_user_19</div><div class="u-id">u_bb1247…</div></div></div></td>
+              <td><span style="color:var(--mute)">2 May 2026 · 03:11</span></td>
+              <td style="text-align:right">21,800</td>
+              <td style="text-align:right">0 XP</td>
+              <td><span class="pill banned"><span class="d"></span>Pasif</span></td>
+              <td><div class="row-acts">
+                <button class="icbtn"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zm0 12.5c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg></button>
+                <button class="icbtn" title="Geri al"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg></button>
+              </div></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="tbl-foot">
+          <span>1-5 / 2,481 kayıt</span>
+          <div class="pgn"><button class="pg">‹</button><button class="pg on">1</button><button class="pg">2</button><button class="pg">3</button><button class="pg">…</button><button class="pg">497</button><button class="pg">›</button></div>
+        </div>
+      </div>
+
+      <!-- XP SWAP + VAULT API -->
+      <div class="row-2">
+        <div class="card">
+          <div class="card-h">
+            <h3>🔁 XP Swap Akışı</h3>
+            <div class="meta">Konfigürasyon</div>
+          </div>
+          <div class="set-grid">
+            <div class="set-row">
+              <div class="set-l">
+                <label>Minimum Swap</label>
+                <p>Bir oyuncunun çevirmek için biriktirmesi gereken minimum klik.</p>
+              </div>
+              <div class="set-r"><input class="input" value="500"/><span class="input-unit">KLİK</span></div>
+            </div>
+            <div class="set-row">
+              <div class="set-l">
+                <label>Maksimum Swap / Gün</label>
+                <p>Bir kullanıcının 24 saatte çevirebileceği toplam XP üst sınırı.</p>
+              </div>
+              <div class="set-r"><input class="input" value="200"/><span class="input-unit">XP / GÜN</span></div>
+            </div>
+            <div class="set-row">
+              <div class="set-l">
+                <label>Otomatik Vault Push</label>
+                <p>Her swap'tan sonra XP'yi Vault servisine API ile gönder.</p>
+              </div>
+              <div class="set-r" style="justify-content:flex-end"><span class="pill active"><span class="d"></span>ON</span><div class="toggle on"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h">
+            <h3>🛰️ Vault Score API</h3>
+            <div class="meta">Endpoints</div>
+          </div>
+          <div class="api">
+            <div class="api-row">
+              <span class="api-method post">POST</span>
+              <span class="api-path">/api/xp/transfer</span>
+              <button class="btn" style="margin-left:auto;padding:5px 10px;font-size:11px">Test →</button>
+            </div>
+            <div class="api-block">
+<span class="c">// XP'yi Vault'a yolla</span>
+<span class="k">curl</span> -X <span class="s">POST</span> https://api.jutis.xyz/xp/transfer \
+  -H <span class="s">"Authorization: Bearer $JUTIS_KEY"</span> \
+  -H <span class="s">"Content-Type: application/json"</span> \
+  -d <span class="s">'{
+    "user_id": <span class="s">"u_8f2a9c"</span>,
+    "xp_amount": <span class="n">50</span>,
+    "source": <span class="s">"clicker"</span>,
+    "session_id": <span class="s">"sess_..."</span>
+  }'</span>
+            </div>
+
+            <div class="api-row" style="margin-top:6px">
+              <span class="api-method get">GET</span>
+              <span class="api-path">/api/users/:id/score</span>
+              <span style="margin-left:auto;font:600 10px 'JetBrains Mono';color:var(--green);letter-spacing:.1em">200 · 18ms</span>
+            </div>
+            <div class="api-block">
+<span class="c">// Kullanıcı skoru</span>
+{
+  <span class="k">"user_id"</span>: <span class="s">"u_8f2a9c"</span>,
+  <span class="k">"total_clicks"</span>: <span class="n">847210</span>,
+  <span class="k">"xp_balance"</span>: <span class="n">1248</span>,
+  <span class="k">"last_swap"</span>: <span class="s">"2026-05-16T13:02:11Z"</span>
+}
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script>
+document.querySelectorAll('.toggle').forEach(t=>t.addEventListener('click',()=>t.classList.toggle('on')));
+document.querySelectorAll('.flt').forEach(f=>f.addEventListener('click',()=>{
+  document.querySelectorAll('.flt').forEach(x=>x.classList.remove('on'));
+  f.classList.add('on');
+}));
+document.querySelectorAll('.sb-item').forEach(i=>i.addEventListener('click',e=>{
+  e.preventDefault();
+  document.querySelectorAll('.sb-item').forEach(x=>x.classList.remove('on'));
+  i.classList.add('on');
+}));
+</script>
+</body></html>

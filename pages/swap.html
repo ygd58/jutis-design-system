@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Jutis Bridge — Canton Swap</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--lime:#dce87a;--ink:#0a0b0f;--bg:#1a1d23;--card:#181a21;--line:#2e323c;--mute:#9aa1ac;--fg:#e6e8ec}
+html,body{height:100%;background:var(--ink);color:var(--fg);font-family:'Inter',system-ui;overflow:hidden}
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+/* scan line overlay */
+.scan-overlay{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.scan-line{position:absolute;left:0;right:0;height:1.5px;background:linear-gradient(90deg,transparent,rgba(220,232,122,.7),transparent);
+  box-shadow:0 0 12px rgba(220,232,122,.4);animation:scanMove 4s linear infinite}
+@keyframes scanMove{0%{top:-2px;opacity:0}5%{opacity:1}95%{opacity:1}100%{top:100%;opacity:0}}
+.scan-line2{animation:scanMove 4s linear 2s infinite}
+.accent-bar{position:fixed;top:0;left:0;right:0;height:2px;z-index:100;
+  background:linear-gradient(90deg,transparent,rgba(220,232,122,.8),transparent)}
+
+/* header */
+header{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;
+  padding:14px 28px;border-bottom:1px solid rgba(255,255,255,.04);background:rgba(10,11,15,.6);backdrop-filter:blur(12px);
+  animation:fade-down .6s ease-out .4s both;opacity:0}
+@keyframes fade-down{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.hbrand{display:flex;align-items:center;gap:16px}
+.hmk{width:30px;height:30px;filter:drop-shadow(0 0 7px rgba(220,232,122,.5))}
+.hmk svg{width:100%;height:100%;overflow:visible;display:block}
+.rA{transform-origin:15px 15px;animation:spin 12s linear infinite}
+.rB{transform-origin:15px 15px;animation:spin 20s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hword{font-family:'Plus Jakarta Sans';font-weight:700;font-size:14px;letter-spacing:.18em;color:var(--fg)}
+.hsep{color:rgba(255,255,255,.1);font-size:18px;font-weight:300}
+.htitle{font-family:'Plus Jakarta Sans';font-weight:600;font-size:16px}
+.htitle .c{color:var(--mute)}.htitle .b{color:var(--lime)}
+.hright{display:flex;align-items:center;gap:10px}
+.live-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:9999px;
+  background:rgba(220,232,122,.08);border:1px solid rgba(220,232,122,.22);
+  font:700 10px 'JetBrains Mono';color:var(--lime);letter-spacing:.12em;text-transform:uppercase}
+.live-pill .dot{width:6px;height:6px;border-radius:50%;background:var(--lime);box-shadow:0 0 8px var(--lime);animation:dotP 1.8s ease-in-out infinite}
+@keyframes dotP{0%,100%{opacity:.5}50%{opacity:1}}
+.wallet-chip{display:flex;align-items:center;gap:8px;padding:7px 12px;background:rgba(35,39,48,.8);border:1px solid var(--line);border-radius:10px}
+.av{width:22px;height:22px;border-radius:50%;background:rgba(220,232,122,.2);color:var(--lime);display:flex;align-items:center;justify-content:center;font:800 9px 'Plus Jakarta Sans'}
+.wallet-chip .addr{font:500 11px 'JetBrains Mono';color:var(--mute)}
+
+/* main layout */
+main{position:relative;z-index:10;height:100vh;display:grid;grid-template-columns:1fr 320px;gap:16px;
+  padding:76px 24px 20px;max-width:1200px;margin:0 auto}
+
+/* swap card */
+.swap-wrap{display:flex;align-items:center;justify-content:center}
+.swap-card{
+  width:100%;max-width:520px;
+  background:linear-gradient(160deg,#16181f,#0f1015);
+  border:1px solid rgba(220,232,122,.14);border-radius:22px;padding:28px;
+  box-shadow:0 0 60px rgba(220,232,122,.1),0 0 120px rgba(220,232,122,.04),inset 0 1px 0 rgba(255,255,255,.04);
+  position:relative;overflow:hidden;
+  animation:cardIn .9s cubic-bezier(.2,.8,.2,1) .7s both;opacity:0
+}
+@keyframes cardIn{from{opacity:0;transform:translateY(28px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.swap-card::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:60%;height:60px;
+  background:rgba(220,232,122,.12);border-radius:50%;filter:blur(30px);pointer-events:none}
+.swap-card::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(220,232,122,.03) 50%,transparent 70%);animation:cSheen 9s ease-in-out infinite}
+@keyframes cSheen{0%,100%{transform:translateX(-30%)}50%{transform:translateX(30%)}}
+
+.sc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;position:relative}
+.sc-title{font-family:'Plus Jakarta Sans';font-weight:700;font-size:17px;display:flex;align-items:center;gap:10px}
+.sc-title 
+.sc-actions{display:flex;gap:6px}
+.sc-btn{width:32px;height:32px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:9px;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--mute);transition:all .2s}
+.sc-btn:hover{color:var(--fg);border-color:rgba(220,232,122,.3);background:rgba(220,232,122,.06)}
+.sc-btn 
+
+/* token row */
+.tok-row{position:relative;margin-bottom:6px}
+.tok-label{display:flex;align-items:center;justify-content:space-between;font:500 11px 'JetBrains Mono';
+  color:var(--mute);margin-bottom:8px;letter-spacing:.05em}
+.tok-bal{color:var(--mute)}
+.tok-bal b{transition:color .3s}
+.tok-field{display:flex;align-items:center;gap:12px;padding:16px;
+  background:rgba(10,11,15,.5);border:1px solid rgba(255,255,255,.06);border-radius:14px;
+  transition:border-color .25s}
+.tok-field:focus-within{border-color:rgba(220,232,122,.4);box-shadow:0 0 0 3px rgba(220,232,122,.07)}
+.tok-chip{display:flex;align-items:center;gap:8px;padding:8px 12px;
+  background:rgba(26,29,35,.8);border:1px solid var(--line);border-radius:10px;cursor:pointer;
+  transition:all .25s;flex-shrink:0}
+.tok-chip:hover{border-color:rgba(220,232,122,.4);background:rgba(220,232,122,.06)}
+.tok-chip .sym-dot{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font:800 13px 'Plus Jakarta Sans';flex-shrink:0}
+.tok-chip .sym-txt{font:700 14px 'Plus Jakarta Sans';color:var(--fg);letter-spacing:.02em}
+.tok-chip 
+.tok-input{flex:1;text-align:right;font:700 28px 'Plus Jakarta Sans';letter-spacing:-.02em;
+  background:transparent;border:none;outline:none;color:var(--fg);min-width:0}
+.tok-input::placeholder{color:rgba(154,161,172,.3)}
+
+/* swap arrow */
+.swap-arrow-wrap{position:relative;height:0;display:flex;justify-content:center;z-index:3;margin:-4px 0}
+.swap-arrow-btn{
+  width:48px;height:48px;background:#0f1015;border:2px solid rgba(220,232,122,.3);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--lime);
+  transition:all .4s cubic-bezier(.34,1.56,.64,1);box-shadow:0 0 0 4px rgba(10,11,15,.8)}
+.swap-arrow-btn:hover{border-color:rgba(220,232,122,.8);box-shadow:0 0 0 4px rgba(10,11,15,.8),0 0 20px rgba(220,232,122,.3);transform:rotate(180deg)}
+.swap-arrow-btn.flipped{transform:rotate(180deg)}
+.swap-arrow-btn 
+
+/* rate strip */
+.rate-strip{margin-top:14px;padding:12px 14px;background:rgba(10,11,15,.35);border-radius:12px;display:flex;flex-direction:column;gap:7px}
+.rate-row{display:flex;justify-content:space-between;align-items:center;font:500 12px 'Inter'}
+.rate-row .k{color:var(--mute)}
+.rate-row .v{font-family:'JetBrains Mono';font-size:11px;color:var(--fg)}
+.rate-row .v.lime{color:var(--lime);font-weight:600}
+
+/* swap submit btn */
+.swap-submit{
+  position:relative;width:100%;margin-top:16px;padding:15px;border-radius:14px;border:none;cursor:pointer;overflow:hidden;
+  background:linear-gradient(135deg,#eaf18b 0%,#dce87a 50%,#c8d96a 100%);
+  color:#0a0b0f;font:800 16px 'Plus Jakarta Sans';letter-spacing:.04em;
+  box-shadow:0 0 0 1px rgba(220,232,122,.4),0 12px 36px -6px rgba(220,232,122,.4),inset 0 1px 0 rgba(255,255,255,.4);
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  transition:transform .22s,box-shadow .22s}
+.swap-submit::before{content:'';position:absolute;inset:-2px;z-index:-1;border-radius:inherit;
+  background:conic-gradient(from 0deg,transparent 0deg,rgba(220,232,122,.9) 80deg,transparent 140deg,transparent 260deg,rgba(255,255,255,.8) 320deg,transparent 360deg);
+  animation:cSpin 3.5s linear infinite;filter:blur(3px)}
+@keyframes cSpin{to{transform:rotate(360deg)}}
+.swap-submit:hover{transform:translateY(-2px);box-shadow:0 0 0 1px rgba(220,232,122,.6),0 18px 50px -4px rgba(220,232,122,.55),inset 0 1px 0 rgba(255,255,255,.5)}
+.swap-submit 
+@keyframes boltF{0%,90%,100%{filter:drop-shadow(0 0 0 transparent)}92%{filter:drop-shadow(0 0 4px #fff)}}
+
+/* right sidebar */
+.sidebar{display:flex;flex-direction:column;gap:12px;animation:sideIn .8s ease-out 1s both;opacity:0}
+@keyframes sideIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:translateX(0)}}
+.side-card{background:linear-gradient(160deg,#16181f,#0f1015);border:1px solid rgba(255,255,255,.05);border-radius:18px;overflow:hidden}
+.side-head{padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.04);display:flex;align-items:center;justify-content:space-between}
+.side-head h3{font-family:'Plus Jakarta Sans';font-weight:600;font-size:13px}
+.side-head a{font:500 11px 'JetBrains Mono';color:var(--lime);cursor:pointer}
+.activity{overflow-y:auto;max-height:260px}
+.act-item{padding:11px 14px;border-bottom:1px solid rgba(255,255,255,.03);display:flex;align-items:center;gap:10px;
+  transition:background .2s}
+.act-item:hover{background:rgba(220,232,122,.03)}
+.act-item:last-child{border-bottom:none}
+.act-ico{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.act-ico 
+.act-info{flex:1;min-width:0}
+.act-info .pair{font:600 11px 'Inter';color:var(--fg)}
+.act-info .sub{font:500 10px 'JetBrains Mono';color:var(--mute);margin-top:2px}
+.act-val{text-align:right;flex-shrink:0}
+.act-val .amt{font:600 11px 'JetBrains Mono'}
+.act-val .time{font:500 9px 'JetBrains Mono';color:var(--mute);margin-top:2px}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;padding:12px 14px;gap:8px}
+.stat{text-align:center;padding:10px;background:rgba(10,11,15,.4);border-radius:10px}
+.stat .v{font:700 14px 'Plus Jakarta Sans';color:var(--lime)}
+.stat .k{font:500 9px 'JetBrains Mono';color:var(--mute);letter-spacing:.1em;text-transform:uppercase;margin-top:2px}
+</style>
+<style id="theme-vars">
+/* ── Light theme overrides ──────────────────── */
+[data-theme="light"]{
+  --lime:#8fa818;--ink:#f0f1f4;--bg:#f0f1f4;--card:#ffffff;
+  --line:#dde0e6;--mute:#6b7280;--fg:#1a1d23;
+  color-scheme:light
+}
+[data-theme="light"] body{background:#f0f1f4;color:#1a1d23}
+[data-theme="light"] nav,[data-theme="light"] header,[data-theme="light"] aside{
+  background:rgba(240,241,244,.88)!important;border-color:#dde0e6!important}
+[data-theme="light"] .balance-card,[data-theme="light"] .mock-card,[data-theme="light"] .swap-card,[data-theme="light"] .side-card,.panel{
+  background:#fff!important;border-color:#dde0e6!important}
+[data-theme="light"] .brand-word,[data-theme="light"] .nav-word,[data-theme="light"] .hword,[data-theme="light"] .sb-word{color:#1a1d23}
+[data-theme="light"] .nav-links a,[data-theme="light"] .hright a{color:#6b7280}
+[data-theme="light"] .nav-links a:hover,[data-theme="light"] .nav-links a.active{color:#1a1d23}
+[data-theme="light"] .ticker{background:rgba(240,241,244,.92)!important;border-color:#dde0e6!important}
+[data-theme="light"] .tick-item,.rate-strip,[data-theme="light"] .rate-strip{background:rgba(0,0,0,.03)!important}
+[data-theme="light"] .tok-field,[data-theme="light"] .cmd-bar,[data-theme="light"] .wallet-chip{background:rgba(0,0,0,.04)!important;border-color:#dde0e6!important}
+[data-theme="light"] .panel,[data-theme="light"] .side-card{background:#fff!important;border-color:#dde0e6!important}
+[data-theme="light"] .qa,[data-theme="light"] .mc-tok,[data-theme="light"] .mc-act,[data-theme="light"] .tok-chip{background:rgba(0,0,0,.04)!important;border-color:#dde0e6!important}
+[data-theme="light"] .np.sol{background:#1a1d23;color:#fff}
+[data-theme="light"] .cta-main{background:#1a1d23;color:#fff}
+[data-theme="light"] .cta-main:hover{background:#dce87a;color:#1a1d23}
+[data-theme="light"] #bg{opacity:.25}
+[data-theme="light"] .hero-wm{background:linear-gradient(180deg,#1a1d23 0%,#2e323c 100%);-webkit-background-clip:text;background-clip:text}
+[data-theme="light"] .bc-amount{background:linear-gradient(180deg,#1a1d23 0%,#2e323c);-webkit-background-clip:text;background-clip:text}
+[data-theme="light"] .mc-bal{background:linear-gradient(180deg,#1a1d23,#2e323c);-webkit-background-clip:text;background-clip:text}
+[data-theme="light"] .swap-submit{box-shadow:0 0 0 1px rgba(143,168,24,.4),0 8px 28px -4px rgba(143,168,24,.35),inset 0 1px 0 rgba(255,255,255,.4)}
+[data-theme="light"] .alert{background:rgba(245,158,11,.08)!important}
+[data-theme="light"] .sb-nav .nav-item{color:#6b7280}
+[data-theme="light"] .sb-nav .nav-item:hover{background:rgba(0,0,0,.05)!important;color:#1a1d23}
+[data-theme="light"] .sb-nav .nav-item.active{background:rgba(143,168,24,.12)!important;color:#8fa818}
+[data-theme="light"] .bc-live{background:rgba(143,168,24,.1)!important;border-color:rgba(143,168,24,.25)!important}
+</style>
+<script id="theme-logic">
+(function(){
+  const STORE='jutis.theme';
+  const modes=['dark','light','system'];
+  function apply(m){
+    const eff=m==='system'?(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark'):m;
+    document.documentElement.dataset.theme=eff;
+    document.querySelectorAll('.tm-btn').forEach((b,i)=>{
+      b.classList.toggle('tm-on',modes[i]===m);
+    });
+    localStorage.setItem(STORE,m);
+  }
+  const saved=localStorage.getItem(STORE)||'dark';
+  apply(saved);
+  matchMedia('(prefers-color-scheme:light)').addEventListener('change',()=>{
+    if((localStorage.getItem(STORE)||'dark')==='system')apply('system');
+  });
+  window.setTheme=apply;
+})();
+</script><style id="icon-fix">
+.material-symbols-outlined{
+  font-family:'Material Symbols Outlined'!important;
+  font-weight:400!important;font-style:normal!important;
+  font-size:inherit;line-height:1;letter-spacing:normal;
+  text-transform:none;display:inline-block;white-space:nowrap;
+  word-wrap:normal;direction:ltr;
+  -webkit-font-feature-settings:'liga'!important;
+  font-feature-settings:'liga'!important;
+  -webkit-font-smoothing:antialiased;
+}
+</style></head>
+<body>
+<canvas id="bg"></canvas>
+<div class="accent-bar"></div>
+<div class="scan-overlay"><div class="scan-line"></div><div class="scan-line scan-line2"></div></div>
+
+<header>
+  <div class="hbrand">
+    <div class="hmk">
+      <svg viewBox="0 0 30 30">
+        <g class="rA"><rect x="2" y="2" width="26" height="26" fill="none" stroke="#dce87a" stroke-width="1.8" rx="5" transform="rotate(45 15 15)"/></g>
+        <g class="rB"><rect x="2" y="2" width="26" height="26" fill="none" stroke="#e6e8ec" stroke-width="1" stroke-opacity=".2" rx="5" transform="rotate(12 15 15)"/></g>
+        <rect x="13.5" y="8" width="3" height="14" fill="#dce87a" rx="1.5"/>
+      </svg>
+    </div>
+    <span class="hword">JUTIS</span>
+    <span class="hsep">|</span>
+    <span class="htitle"><span class="c">Canton</span> <span class="b">Bridge</span></span>
+  </div>
+  <div class="hright">
+    <div class="live-pill"><span class="dot"></span>Live</div>
+    <div class="wallet-chip">
+      <div class="av">JD</div>
+      <span class="addr">0x1a2b…3c4d</span>
+    </div>
+    <a href="home.html" style="color:var(--mute);font:600 12px 'Inter';text-decoration:none;padding:8px 14px;border:1px solid var(--line);border-radius:9px">Home</a>
+    <a href="wallet.html" style="color:var(--lime);font:600 12px 'Inter';text-decoration:none;padding:8px 14px;border:1px solid rgba(220,232,122,.3);border-radius:9px;background:rgba(220,232,122,.08)">Wallet</a>
+  </div>
+</header>
+
+<main>
+  <div class="swap-wrap">
+    <div class="swap-card">
+      <div class="sc-head">
+        <div class="sc-title"><span class="material-symbols-outlined">swap_horiz</span>Token Bridge</div>
+        <div class="sc-actions">
+          <div class="sc-btn"><span class="material-symbols-outlined">tune</span></div>
+          <div class="sc-btn"><span class="material-symbols-outlined">refresh</span></div>
+        </div>
+      </div>
+
+      <div class="tok-row">
+        <div class="tok-label">
+          <span>You Pay</span>
+          <span class="tok-bal">Bal: <b id="fromBal" style="color:#dce87a">8,234.56</b></span>
+        </div>
+        <div class="tok-field">
+          <div class="tok-chip" id="fromChip" onclick="openModal('from')">
+            <div class="sym-dot" id="fromDot" style="background:rgba(220,232,122,.18);color:#dce87a">C</div>
+            <span class="sym-txt" id="fromSym">CANT</span>
+            <span class="material-symbols-outlined">expand_more</span>
+          </div>
+          <input class="tok-input" id="fromAmt" type="number" placeholder="0.0" value="1000" oninput="calc()"/>
+        </div>
+      </div>
+
+      <div class="swap-arrow-wrap">
+        <button class="swap-arrow-btn" id="swapBtn" onclick="doSwap()">
+          <span class="material-symbols-outlined">swap_vert</span>
+        </button>
+      </div>
+
+      <div class="tok-row" style="margin-top:6px">
+        <div class="tok-label">
+          <span>You Receive</span>
+          <span class="tok-bal">Bal: <b id="toBal" style="color:#4a9eff">2,156.00</b></span>
+        </div>
+        <div class="tok-field" style="border-color:rgba(255,255,255,.04)">
+          <div class="tok-chip" id="toChip" onclick="openModal('to')">
+            <div class="sym-dot" id="toDot" style="background:rgba(74,158,255,.18);color:#4a9eff">$</div>
+            <span class="sym-txt" id="toSym">USDC</span>
+            <span class="material-symbols-outlined">expand_more</span>
+          </div>
+          <input class="tok-input" id="toAmt" type="number" placeholder="0.0" readonly/>
+        </div>
+      </div>
+
+      <div class="rate-strip">
+        <div class="rate-row"><span class="k">Rate</span><span class="v" id="rateEl">1 CANT = 0.023000 USDC</span></div>
+        <div class="rate-row"><span class="k">Fee (0.1%)</span><span class="v">~0.001 CANT</span></div>
+        <div class="rate-row"><span class="k">Settlement</span><span class="v lime">~3 sec ⚡</span></div>
+        <div class="rate-row"><span class="k">Price Impact</span><span class="v" style="color:#4ade80">&lt; 0.01%</span></div>
+      </div>
+
+      <button class="swap-submit" id="submitBtn" onclick="handleSwap()">
+        <span class="material-symbols-outlined">bolt</span>Swap Now
+      </button>
+    </div>
+  </div>
+
+  <div class="sidebar">
+    <div class="side-card">
+      <div class="side-head"><h3>Recent Activity</h3><a>View All</a></div>
+      <div class="activity">
+        <div class="act-item"><div class="act-ico" style="background:rgba(220,232,122,.1)"><span class="material-symbols-outlined" style="color:#dce87a">swap_horiz</span></div><div class="act-info"><div class="pair">CANT → USDC</div><div class="sub">−10,000 CANT</div></div><div class="act-val"><div class="amt" style="color:#4ade80">+$230.5</div><div class="time">2m ago</div></div></div>
+        <div class="act-item"><div class="act-ico" style="background:rgba(98,126,234,.1)"><span class="material-symbols-outlined" style="color:#627eea">swap_horiz</span></div><div class="act-info"><div class="pair">WETH → CANT</div><div class="sub">−2.5 WETH</div></div><div class="act-val"><div class="amt" style="color:#4ade80">+$1,450</div><div class="time">1h ago</div></div></div>
+        <div class="act-item"><div class="act-ico" style="background:rgba(247,147,26,.1)"><span class="material-symbols-outlined" style="color:#f7931a">swap_horiz</span></div><div class="act-info"><div class="pair">WBTC → USDC</div><div class="sub">−0.05 WBTC</div></div><div class="act-val"><div class="amt" style="color:#4ade80">+$1,200</div><div class="time">3h ago</div></div></div>
+        <div class="act-item"><div class="act-ico" style="background:rgba(220,232,122,.08)"><span class="material-symbols-outlined" style="color:#dce87a">schedule</span></div><div class="act-info"><div class="pair">CANT → USDC</div><div class="sub">−500 CANT</div></div><div class="act-val"><div class="amt" style="color:#4a9eff">Pending</div><div class="time">5m ago</div></div></div>
+      </div>
+    </div>
+    <div class="side-card">
+      <div class="stats-grid">
+        <div class="stat"><div class="v">$48.2M</div><div class="k">Vol 24h</div></div>
+        <div class="stat"><div class="v">12.8K</div><div class="k">Swaps</div></div>
+        <div class="stat"><div class="v">0.1%</div><div class="k">Min Fee</div></div>
+        <div class="stat"><div class="v">~3s</div><div class="k">Settle</div></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+// canvas
+const cv=document.getElementById('bg'),cx=cv.getContext('2d');
+function rsz(){cv.width=innerWidth;cv.height=innerHeight}rsz();window.addEventListener('resize',rsz);
+const pts=Array.from({length:60},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,
+  vx:(Math.random()-.5)*.18,vy:(Math.random()-.5)*.18,r:Math.random()*1+.3,o:Math.random()*.35+.1,lime:Math.random()>.8}));
+function draw(){cx.clearRect(0,0,cv.width,cv.height);pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;
+  if(p.x<0)p.x=cv.width;if(p.x>cv.width)p.x=0;if(p.y<0)p.y=cv.height;if(p.y>cv.height)p.y=0;
+  cx.beginPath();cx.arc(p.x,p.y,p.r,0,Math.PI*2);
+  cx.fillStyle=p.lime?`rgba(220,232,122,${p.o})`:`rgba(255,255,255,${p.o*.35})`;cx.fill();});
+  cx.lineWidth=.35;for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){
+    const d=Math.hypot(pts[i].x-pts[j].x,pts[i].y-pts[j].y);
+    if(d<90){cx.beginPath();cx.strokeStyle=`rgba(220,232,122,${.05*(1-d/90)})`;
+      cx.moveTo(pts[i].x,pts[i].y);cx.lineTo(pts[j].x,pts[j].y);cx.stroke()}}
+  requestAnimationFrame(draw)}draw();
+
+// swap logic
+const tokens={CANT:{g:'C',bg:'rgba(220,232,122,.18)',fg:'#dce87a',rate:1,bal:'8,234.56'},
+  USDC:{g:'$',bg:'rgba(74,158,255,.18)',fg:'#4a9eff',rate:0.023,bal:'2,156.00'},
+  WETH:{g:'Ξ',bg:'rgba(98,126,234,.18)',fg:'#627eea',rate:0.00042,bal:'12.45'},
+  WBTC:{g:'₿',bg:'rgba(247,147,26,.18)',fg:'#f7931a',rate:0.0000085,bal:'0.82'}};
+let from='CANT',to='USDC';
+function calc(){
+  const a=parseFloat(document.getElementById('fromAmt').value)||0;
+  const r=a*tokens[to].rate/tokens[from].rate;
+  document.getElementById('toAmt').value=r>0?r.toFixed(6):'';
+  document.getElementById('rateEl').textContent=`1 ${from} = ${(tokens[to].rate/tokens[from].rate).toFixed(6)} ${to}`;
+}
+function setToken(side,sym){
+  const t=tokens[sym];
+  if(side==='from'){from=sym;document.getElementById('fromDot').style.background=t.bg;document.getElementById('fromDot').style.color=t.fg;document.getElementById('fromDot').textContent=t.g;document.getElementById('fromSym').textContent=sym;document.getElementById('fromBal').textContent=t.bal;document.getElementById('fromBal').style.color=t.fg;}
+  else{to=sym;document.getElementById('toDot').style.background=t.bg;document.getElementById('toDot').style.color=t.fg;document.getElementById('toDot').textContent=t.g;document.getElementById('toSym').textContent=sym;document.getElementById('toBal').textContent=t.bal;document.getElementById('toBal').style.color=t.fg;}
+  calc();
+}
+function doSwap(){[from,to]=[to,from];setToken('from',from);setToken('to',to);
+  const fa=document.getElementById('fromAmt').value;document.getElementById('fromAmt').value=document.getElementById('toAmt').value;calc();}
+let selSide;
+function openModal(s){selSide=s;document.getElementById('modal').style.display='flex'}
+function closeModal(){document.getElementById('modal').style.display='none'}
+document.querySelectorAll('.tok-opt').forEach(b=>b.addEventListener('click',()=>{setToken(selSide,b.dataset.sym);closeModal()}));
+function handleSwap(){
+  const btn=document.getElementById('submitBtn');
+  btn.textContent='';btn.innerHTML='<span class="material-symbols-outlined" style="font-family:Material Symbols Outlined">hourglass_empty</span> Signing…';
+  btn.style.background='rgba(220,232,122,.2)';btn.style.color='#dce87a';
+  setTimeout(()=>{btn.innerHTML='<span class="material-symbols-outlined" style="font-family:Material Symbols Outlined">check_circle</span> Swap Confirmed!';btn.style.background='linear-gradient(135deg,#eaf18b,#dce87a,#c8d96a)';btn.style.color='#0a0b0f';
+    setTimeout(()=>{btn.innerHTML='<span class="material-symbols-outlined" style="font-family:Material Symbols Outlined">bolt</span>Swap Now';btn.style.background='';btn.style.color='';},2500);},1800);}
+calc();
+</script>
+
+<!-- token modal -->
+<div id="modal" style="display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);align-items:center;justify-content:center" onclick="closeModal()">
+  <div onclick="event.stopPropagation()" style="width:360px;background:#16181f;border:1px solid rgba(220,232,122,.15);border-radius:18px;padding:16px;box-shadow:0 30px 80px rgba(0,0,0,.5)">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+      <span style="font-family:Plus Jakarta Sans;font-weight:600;font-size:14px">Select Token</span>
+      <button onclick="closeModal()" style="background:transparent;border:none;color:var(--mute);cursor:pointer;font-family:Material Symbols Outlined;font-size:20px">close</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:4px">
+      <button class="tok-opt" data-sym="CANT" style="display:flex;align-items:center;gap:10px;padding:12px;border-radius:11px;border:none;background:transparent;color:var(--fg);cursor:pointer;transition:background .2s" onmouseover="this.style.background='rgba(220,232,122,.06)'" onmouseout="this.style.background='transparent'"><div style="width:36px;height:36px;border-radius:50%;background:rgba(220,232,122,.18);color:#dce87a;display:flex;align-items:center;justify-content:center;font:800 14px Plus Jakarta Sans">C</div><div style="text-align:left"><div style="font:700 14px Plus Jakarta Sans">CANT</div><div style="font:500 10px JetBrains Mono;color:var(--mute)">Canton Coin</div></div><span style="margin-left:auto;font:500 12px JetBrains Mono;color:var(--mute)">8,234.56</span></button>
+      <button class="tok-opt" data-sym="USDC" style="display:flex;align-items:center;gap:10px;padding:12px;border-radius:11px;border:none;background:transparent;color:var(--fg);cursor:pointer;transition:background .2s" onmouseover="this.style.background='rgba(74,158,255,.06)'" onmouseout="this.style.background='transparent'"><div style="width:36px;height:36px;border-radius:50%;background:rgba(74,158,255,.18);color:#4a9eff;display:flex;align-items:center;justify-content:center;font:800 14px Plus Jakarta Sans">$</div><div style="text-align:left"><div style="font:700 14px Plus Jakarta Sans">USDC</div><div style="font:500 10px JetBrains Mono;color:var(--mute)">USD Coin</div></div><span style="margin-left:auto;font:500 12px JetBrains Mono;color:var(--mute)">2,156.00</span></button>
+      <button class="tok-opt" data-sym="WETH" style="display:flex;align-items:center;gap:10px;padding:12px;border-radius:11px;border:none;background:transparent;color:var(--fg);cursor:pointer;transition:background .2s" onmouseover="this.style.background='rgba(98,126,234,.06)'" onmouseout="this.style.background='transparent'"><div style="width:36px;height:36px;border-radius:50%;background:rgba(98,126,234,.18);color:#627eea;display:flex;align-items:center;justify-content:center;font:800 14px Plus Jakarta Sans">Ξ</div><div style="text-align:left"><div style="font:700 14px Plus Jakarta Sans">WETH</div><div style="font:500 10px JetBrains Mono;color:var(--mute)">Wrapped Ether</div></div><span style="margin-left:auto;font:500 12px JetBrains Mono;color:var(--mute)">12.45</span></button>
+      <button class="tok-opt" data-sym="WBTC" style="display:flex;align-items:center;gap:10px;padding:12px;border-radius:11px;border:none;background:transparent;color:var(--fg);cursor:pointer;transition:background .2s" onmouseover="this.style.background='rgba(247,147,26,.06)'" onmouseout="this.style.background='transparent'"><div style="width:36px;height:36px;border-radius:50%;background:rgba(247,147,26,.18);color:#f7931a;display:flex;align-items:center;justify-content:center;font:800 14px Plus Jakarta Sans">₿</div><div style="text-align:left"><div style="font:700 14px Plus Jakarta Sans">WBTC</div><div style="font:500 10px JetBrains Mono;color:var(--mute)">Wrapped Bitcoin</div></div><span style="margin-left:auto;font:500 12px JetBrains Mono;color:var(--mute)">0.82</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- theme toggle -->
+<div id="theme-toggle" style="position:fixed;bottom:22px;right:22px;z-index:200;display:flex;align-items:center;gap:2px;padding:4px;background:rgba(35,39,48,.85);border:1px solid #2e323c;border-radius:9999px;backdrop-filter:blur(12px);box-shadow:0 8px 32px rgba(0,0,0,.3)">
+  <button class="tm-btn" onclick="setTheme('dark')" title="Dark" style="width:30px;height:30px;border:none;background:transparent;border-radius:9999px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:Material Symbols Outlined;font-size:16px;color:#9aa1ac;transition:all .2s">dark_mode</button>
+  <button class="tm-btn" onclick="setTheme('light')" title="Light" style="width:30px;height:30px;border:none;background:transparent;border-radius:9999px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:Material Symbols Outlined;font-size:16px;color:#9aa1ac;transition:all .2s">light_mode</button>
+  <button class="tm-btn" onclick="setTheme('system')" title="System" style="width:30px;height:30px;border:none;background:transparent;border-radius:9999px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:Material Symbols Outlined;font-size:16px;color:#9aa1ac;transition:all .2s">monitor</button>
+</div>
+<style>
+.tm-btn.tm-on{background:rgba(220,232,122,.18)!important;color:#dce87a!important;box-shadow:0 0 10px rgba(220,232,122,.2)}
+[data-theme="light"] #theme-toggle{background:rgba(255,255,255,.92)!important;border-color:#dde0e6!important}
+[data-theme="light"] .tm-btn{color:#6b7280!important}
+[data-theme="light"] .tm-btn.tm-on{background:rgba(143,168,24,.15)!important;color:#8fa818!important}
+</style>
+<style id="responsive">
+@media(max-width:900px){
+  main{grid-template-columns:1fr;grid-template-rows:1fr auto;padding:68px 14px 14px;height:auto;overflow-y:auto}
+  .swap-wrap{padding:4px 0}
+  .sidebar{flex-direction:row;gap:10px}
+  .sidebar .side-card:first-child{flex:2}
+  .sidebar .side-card:last-child{flex:1}
+  .activity{max-height:200px}
+}
+@media(max-width:600px){
+  main{grid-template-columns:1fr;height:auto;overflow-y:auto;padding:65px 10px 10px}
+  .sidebar{display:none}
+  header{padding:10px 14px}
+  .hbrand .hword,.hsep,.htitle{display:none}
+  .swap-card{padding:18px}
+  .tok-input{font-size:22px}
+}
+</style></body></html>

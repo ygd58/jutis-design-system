@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no"/>
+<title>Jutis · Clicker</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#030407; --bg2:#070912; --panel:#0c0f17; --panel2:#11151f;
+  --line:rgba(220,232,122,.08); --line2:rgba(255,255,255,.06);
+  --lime:#dce87a; --lime2:#c4d35e; --ink:#030407;
+  --fg:#e6e8ec; --mute:#6b7180; --dim:#3a3f4b;
+  --green:#4ade80; --red:#ff4466; --blue:#5b8def;
+  --grad-coin:radial-gradient(circle at 32% 28%, #f4ff9a 0%, #dce87a 35%, #98a851 70%, #5d6929 100%);
+}
+html,body{
+  min-height:100vh; min-height:100dvh; background:var(--bg); color:var(--fg);
+  font-family:'Inter',system-ui; overflow-x:hidden; user-select:none; -webkit-user-select:none;
+  font-feature-settings:'cv11','ss01','ss03';
+}
+
+/* === Ambient field === */
+.field{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.field::before{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 70% 40% at 50% 20%, rgba(220,232,122,.10), transparent 60%),
+    radial-gradient(ellipse 80% 50% at 50% 95%, rgba(91,141,239,.05), transparent 60%),
+    radial-gradient(circle at 15% 60%, rgba(220,232,122,.04), transparent 50%);
+}
+.field::after{
+  content:'';position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(220,232,122,.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(220,232,122,.025) 1px, transparent 1px);
+  background-size:32px 32px;
+  mask:radial-gradient(ellipse 100% 70% at 50% 50%, black, transparent 80%);
+}
+.scan{position:fixed;left:0;right:0;height:1px;z-index:1;
+  background:linear-gradient(90deg,transparent,rgba(220,232,122,.5),transparent);
+  animation:scan 6s linear infinite;pointer-events:none}
+@keyframes scan{0%{top:-2%}100%{top:102%}}
+
+/* === Layout === */
+.shell{position:relative;z-index:2;max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;
+  display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+
+/* === Topbar === */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:18px 22px 14px;position:relative}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-mark{width:32px;height:32px;border-radius:9px;background:var(--panel);
+  border:1px solid var(--line);display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 0 1px rgba(220,232,122,.04), 0 8px 24px -8px rgba(220,232,122,.15)}
+.brand-text{display:flex;flex-direction:column;line-height:1}
+.brand-name{font:800 13px/1 'Plus Jakarta Sans';letter-spacing:.22em;color:var(--fg)}
+.brand-sub{font:600 9px/1 'JetBrains Mono';color:var(--mute);margin-top:4px;letter-spacing:.18em;text-transform:uppercase}
+.session{display:flex;gap:6px;align-items:center;padding:6px 10px;border-radius:9999px;
+  background:var(--panel);border:1px solid var(--line);
+  font:600 10px 'JetBrains Mono';color:var(--mute);letter-spacing:.1em}
+.session .dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:dot 2s ease-in-out infinite}
+@keyframes dot{50%{opacity:.4}}
+
+/* === HUD: balance ledger === */
+.ledger{margin:6px 22px 0;padding:18px 20px;border-radius:18px;
+  background:linear-gradient(150deg, var(--panel2) 0%, var(--panel) 100%);
+  border:1px solid var(--line);position:relative;overflow:hidden}
+.ledger::before{
+  content:'';position:absolute;top:-40px;right:-30px;width:150px;height:150px;
+  background:radial-gradient(circle, rgba(220,232,122,.18), transparent 65%);filter:blur(22px)
+}
+.ledger-row{display:flex;align-items:flex-end;justify-content:space-between;position:relative}
+.ledger-label{font:600 10px 'JetBrains Mono';color:var(--mute);letter-spacing:.18em;text-transform:uppercase;margin-bottom:8px}
+.ledger-num{font:800 38px/.95 'Plus Jakarta Sans';letter-spacing:-.025em;
+  background:linear-gradient(135deg,#fff 0%, var(--lime) 80%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  font-variant-numeric:tabular-nums}
+.ledger-cant{font:700 12px 'JetBrains Mono';color:var(--lime);margin-left:4px;letter-spacing:.08em;opacity:.85}
+.ledger-side{text-align:right}
+.ledger-rate{font:700 13px 'Plus Jakarta Sans';color:var(--green);font-variant-numeric:tabular-nums}
+.ledger-rate-sub{font:500 9px 'JetBrains Mono';color:var(--mute);letter-spacing:.1em;text-transform:uppercase;margin-top:3px}
+.ledger-meta{display:flex;gap:14px;margin-top:14px;padding-top:14px;border-top:1px dashed rgba(220,232,122,.08);position:relative}
+.lm-item{flex:1}
+.lm-k{font:600 9px 'JetBrains Mono';color:var(--mute);letter-spacing:.16em;text-transform:uppercase;margin-bottom:3px}
+.lm-v{font:700 13px 'Plus Jakarta Sans';color:var(--fg);font-variant-numeric:tabular-nums}
+.lm-v.acc{color:var(--lime)}
+
+/* === Tier track === */
+.tier{margin:14px 22px 0;padding:14px 16px;border-radius:14px;background:var(--panel);
+  border:1px solid var(--line);position:relative;overflow:hidden}
+.tier-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.tier-name{display:flex;align-items:center;gap:8px;font:700 12px 'Plus Jakarta Sans';color:var(--fg);letter-spacing:.04em}
+.tier-name .nm{display:flex;width:24px;height:24px;border-radius:7px;
+  background:rgba(220,232,122,.1);border:1px solid rgba(220,232,122,.2);
+  align-items:center;justify-content:center;font:800 10px 'JetBrains Mono';color:var(--lime)}
+.tier-next{font:600 10px 'JetBrains Mono';color:var(--mute);letter-spacing:.1em}
+.tier-bar{height:5px;background:rgba(255,255,255,.04);border-radius:9999px;overflow:hidden;position:relative}
+.tier-fill{height:100%;border-radius:9999px;background:linear-gradient(90deg, var(--blue), var(--lime));
+  box-shadow:0 0 12px rgba(220,232,122,.5);transition:width .6s cubic-bezier(.2,.8,.2,1);position:relative}
+.tier-fill::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);animation:tierShine 2.4s linear infinite}
+@keyframes tierShine{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+
+/* === Tap stage === */
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 22px 16px;position:relative;min-height:340px}
+
+.combo{position:absolute;top:14px;left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:8px;padding:6px 14px;border-radius:9999px;
+  background:rgba(220,232,122,.08);border:1px solid rgba(220,232,122,.25);
+  opacity:0;transition:opacity .25s,transform .25s;pointer-events:none}
+.combo.on{opacity:1;transform:translateX(-50%) translateY(-2px)}
+.combo-x{font:800 14px 'Plus Jakarta Sans';color:var(--lime);letter-spacing:-.02em}
+.combo-l{font:600 10px 'JetBrains Mono';color:var(--mute);letter-spacing:.14em;text-transform:uppercase}
+.combo-bar{width:48px;height:3px;background:rgba(255,255,255,.06);border-radius:9999px;overflow:hidden}
+.combo-fill{height:100%;background:var(--lime);border-radius:9999px;transition:width .1s linear}
+
+.tap{position:relative;width:240px;height:240px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;touch-action:manipulation}
+.tap-halo{position:absolute;inset:-30px;border-radius:50%;
+  border:1px solid rgba(220,232,122,.18);animation:halo 3s ease-in-out infinite}
+.tap-halo.h2{inset:-50px;animation-delay:1s;opacity:.6}
+.tap-halo.h3{inset:-72px;animation-delay:2s;opacity:.35}
+@keyframes halo{0%,100%{transform:scale(1);opacity:.4}50%{transform:scale(1.05);opacity:.7}}
+
+.tap-glow{position:absolute;inset:-8px;border-radius:50%;
+  background:radial-gradient(circle, rgba(220,232,122,.35), transparent 70%);
+  filter:blur(16px);transition:opacity .2s;opacity:.6}
+.tap.is-tapping .tap-glow{opacity:1}
+
+.tap-disc{position:relative;width:200px;height:200px;border-radius:50%;
+  background:var(--grad-coin);
+  box-shadow:
+    0 0 0 1px rgba(220,232,122,.4),
+    0 0 0 8px rgba(220,232,122,.04),
+    0 24px 80px -10px rgba(220,232,122,.45),
+    inset 0 -8px 24px rgba(0,0,0,.45),
+    inset 0 6px 18px rgba(255,255,255,.2);
+  display:flex;align-items:center;justify-content:center;
+  transition:transform .12s cubic-bezier(.2,.8,.2,1);overflow:hidden}
+.tap-disc::before{content:'';position:absolute;top:6%;left:14%;width:50%;height:30%;
+  background:radial-gradient(ellipse, rgba(255,255,255,.45), transparent 70%);
+  filter:blur(2px);border-radius:50%}
+.tap-disc::after{content:'';position:absolute;inset:18px;border-radius:50%;border:1px dashed rgba(0,0,0,.18)}
+.tap.is-tapping .tap-disc{transform:scale(.93)}
+
+.tap-mark{position:relative;z-index:2;filter:drop-shadow(0 3px 8px rgba(0,0,0,.4))}
+.tap-mark .ring1{stroke:#0f1315;stroke-width:2.4;fill:none}
+.tap-mark .ring2{stroke:#0f1315;stroke-opacity:.35;stroke-width:1;fill:none}
+.tap-mark .bar{fill:#0f1315;fill-opacity:.85}
+
+.tap-prompt{position:absolute;bottom:-44px;left:50%;transform:translateX(-50%);
+  font:700 10px 'JetBrains Mono';color:var(--mute);letter-spacing:.32em;text-transform:uppercase;white-space:nowrap}
+.tap-prompt::before,.tap-prompt::after{content:'';display:inline-block;width:18px;height:1px;background:var(--dim);vertical-align:middle;margin:0 10px}
+
+/* Floating +N */
+.floater{position:absolute;font:800 22px 'Plus Jakarta Sans';color:var(--lime);
+  text-shadow:0 0 14px rgba(220,232,122,.7);pointer-events:none;
+  animation:float 900ms cubic-bezier(.15,.7,.25,1) forwards;font-variant-numeric:tabular-nums;z-index:10}
+@keyframes float{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}100%{opacity:0;transform:translate(-50%,-180%) scale(.95)}}
+
+.floater.crit{font-size:30px;color:#fff;text-shadow:0 0 18px var(--lime)}
+.spark{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--lime);
+  pointer-events:none;animation:spark 700ms ease-out forwards;box-shadow:0 0 10px var(--lime)}
+@keyframes spark{0%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:var(--end) scale(.2)}}
+
+/* === Bottom panels === */
+.bottom{padding:18px 22px 24px;display:flex;flex-direction:column;gap:14px}
+
+/* Energy + XP rail */
+.rail{padding:14px 16px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.rail-row{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.gauge-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.gauge-l{display:flex;align-items:center;gap:6px;font:600 10px 'JetBrains Mono';color:var(--mute);letter-spacing:.14em;text-transform:uppercase}
+.gauge-l .ico{width:14px;height:14px}
+.gauge-v{font:700 11px 'JetBrains Mono';color:var(--fg);font-variant-numeric:tabular-nums}
+.gauge-track{height:6px;background:rgba(255,255,255,.04);border-radius:9999px;overflow:hidden;position:relative}
+.gauge-fill{height:100%;border-radius:9999px;transition:width .25s ease}
+.gauge-fill.energy{background:linear-gradient(90deg,#ffae3d,var(--lime))}
+.gauge-fill.energy.low{background:linear-gradient(90deg,var(--red),#ff8866)}
+.gauge-fill.xp{background:linear-gradient(90deg,var(--blue),#a78bfa)}
+.gauge-track::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 11px,rgba(0,0,0,.4) 11px 12px);pointer-events:none}
+
+/* Boost dock */
+.boosts-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:0 2px}
+.boosts-t{font:700 11px 'Plus Jakarta Sans';color:var(--fg);letter-spacing:.06em;text-transform:uppercase}
+.boosts-sub{font:600 9px 'JetBrains Mono';color:var(--mute);letter-spacing:.14em;text-transform:uppercase}
+.boosts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.boost{position:relative;padding:14px 10px 12px;border-radius:14px;background:var(--panel);
+  border:1px solid var(--line);cursor:pointer;text-align:left;color:inherit;font:inherit;
+  transition:transform .18s,border-color .25s,background .25s;overflow:hidden}
+.boost::before{content:'';position:absolute;top:-30px;right:-30px;width:80px;height:80px;
+  background:radial-gradient(circle, rgba(220,232,122,.15), transparent 65%);filter:blur(14px);opacity:0;transition:opacity .3s}
+.boost.aff::before{opacity:1}
+.boost.aff{border-color:rgba(220,232,122,.4)}
+.boost:active{transform:scale(.97)}
+.boost.locked{opacity:.45;cursor:not-allowed}
+.boost.active{border-color:var(--lime);background:rgba(220,232,122,.06)}
+.boost.active::before{opacity:1}
+.b-ico{width:30px;height:30px;border-radius:9px;background:rgba(220,232,122,.08);
+  border:1px solid rgba(220,232,122,.18);display:flex;align-items:center;justify-content:center;margin-bottom:8px;position:relative}
+.boost.active .b-ico{background:var(--lime);border-color:var(--lime);box-shadow:0 0 14px rgba(220,232,122,.5)}
+.b-name{font:700 11px 'Plus Jakarta Sans';color:var(--fg);letter-spacing:.02em;line-height:1.2}
+.b-desc{font:500 9px 'JetBrains Mono';color:var(--mute);letter-spacing:.06em;margin-top:4px;line-height:1.3}
+.b-cost{display:flex;align-items:center;gap:4px;margin-top:8px;font:700 11px 'JetBrains Mono';color:var(--lime);font-variant-numeric:tabular-nums}
+.b-cost .dot{width:5px;height:5px;border-radius:50%;background:var(--lime);box-shadow:0 0 6px var(--lime)}
+.b-active-time{position:absolute;top:8px;right:8px;font:700 9px 'JetBrains Mono';color:var(--lime);
+  background:rgba(3,4,7,.6);padding:2px 6px;border-radius:9999px;border:1px solid rgba(220,232,122,.3)}
+.b-cd{position:absolute;inset:0;background:rgba(3,4,7,.85);display:flex;align-items:center;justify-content:center;
+  font:800 18px 'Plus Jakarta Sans';color:var(--lime);border-radius:14px;backdrop-filter:blur(2px)}
+
+/* Burst overlay */
+.burst{position:fixed;inset:0;z-index:50;pointer-events:none;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s}
+.burst.on{opacity:1}
+.burst-text{font:900 64px 'Plus Jakarta Sans';color:var(--lime);text-shadow:0 0 30px rgba(220,232,122,.8);letter-spacing:-.04em;
+  animation:bt 1.2s cubic-bezier(.15,.8,.2,1) forwards}
+@keyframes bt{0%{opacity:0;transform:scale(.4) rotate(-8deg)}20%{opacity:1;transform:scale(1.1) rotate(2deg)}80%{opacity:1;transform:scale(1) rotate(0)}100%{opacity:0;transform:scale(.95)}}
+
+/* Power-up notice */
+.notice{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(20px);
+  padding:11px 18px;border-radius:9999px;background:var(--lime);color:var(--ink);
+  font:800 12px 'Plus Jakarta Sans';letter-spacing:.06em;text-transform:uppercase;
+  box-shadow:0 16px 40px -10px rgba(220,232,122,.6);
+  opacity:0;transition:opacity .3s,transform .3s;z-index:60}
+.notice.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* Status chips above tap */
+.status-chips{position:absolute;top:14px;right:18px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.chip{display:flex;align-items:center;gap:5px;padding:4px 9px;border-radius:9999px;
+  background:rgba(220,232,122,.1);border:1px solid rgba(220,232,122,.25);
+  font:700 9px 'JetBrains Mono';color:var(--lime);letter-spacing:.1em;text-transform:uppercase;
+  animation:chipIn .3s ease}
+@keyframes chipIn{from{opacity:0;transform:translateX(8px)}to{opacity:1;transform:none}}
+
+/* Tickline */
+.tickline{display:flex;justify-content:space-between;padding:8px 22px 0;font:600 9px 'JetBrains Mono';color:var(--dim);letter-spacing:.16em;text-transform:uppercase}
+
+@media (max-width:380px){.ledger-num{font-size:32px}.tap{width:200px;height:200px}.tap-disc{width:170px;height:170px}}
+</style>
+</head>
+<body>
+
+<div class="field"></div>
+<div class="scan"></div>
+
+<div class="shell">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg width="20" height="20" viewBox="0 0 32 32">
+          <g transform="translate(16 16)">
+            <rect x="-11" y="-11" width="22" height="22" fill="none" stroke="#dce87a" stroke-width="2" rx="5" transform="rotate(45)"/>
+            <rect x="-2" y="-8" width="4" height="16" fill="#dce87a" rx="2"/>
+          </g>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-name">JUTIS</div>
+        <div class="brand-sub">Yield Forge</div>
+      </div>
+    </div>
+    <div class="session"><span class="dot"></span><span id="sessionLabel">CANTON · ONLINE</span></div>
+  </header>
+
+  <section class="ledger">
+    <div class="ledger-row">
+      <div>
+        <div class="ledger-label">CANT Forged</div>
+        <div><span class="ledger-num" id="balanceNum">0</span><span class="ledger-cant"> CANT</span></div>
+      </div>
+      <div class="ledger-side">
+        <div class="ledger-rate" id="rateLabel">+0/s</div>
+        <div class="ledger-rate-sub">Forge rate</div>
+      </div>
+    </div>
+    <div class="ledger-meta">
+      <div class="lm-item"><div class="lm-k">Per Tap</div><div class="lm-v acc" id="perTap">+1</div></div>
+      <div class="lm-item"><div class="lm-k">Crit Rate</div><div class="lm-v" id="critRate">5%</div></div>
+      <div class="lm-item"><div class="lm-k">Session</div><div class="lm-v" id="sessionTaps">0</div></div>
+    </div>
+  </section>
+
+  <section class="tier">
+    <div class="tier-head">
+      <div class="tier-name"><span class="nm" id="tierLevel">1</span><span id="tierName">Apprentice Forger</span></div>
+      <div class="tier-next" id="tierNext">— XP / 200</div>
+    </div>
+    <div class="tier-bar"><div class="tier-fill" id="tierFill" style="width:0%"></div></div>
+  </section>
+
+  <section class="stage" id="stage">
+    <div class="status-chips" id="statusChips"></div>
+
+    <div class="combo" id="combo">
+      <span class="combo-x" id="comboX">×1</span>
+      <span class="combo-l">Combo</span>
+      <span class="combo-bar"><span class="combo-fill" id="comboFill"></span></span>
+    </div>
+
+    <div class="tap" id="tap">
+      <div class="tap-halo"></div>
+      <div class="tap-halo h2"></div>
+      <div class="tap-halo h3"></div>
+      <div class="tap-glow"></div>
+      <div class="tap-disc">
+        <svg class="tap-mark" width="100" height="100" viewBox="0 0 32 32">
+          <g transform="translate(16 16)">
+            <rect class="ring1" x="-11" y="-11" width="22" height="22" rx="5" transform="rotate(45)"/>
+            <rect class="ring2" x="-11" y="-11" width="22" height="22" rx="5" transform="rotate(15)"/>
+            <rect class="ring2" x="-11" y="-11" width="22" height="22" rx="5" transform="rotate(75)"/>
+            <rect class="bar" x="-2" y="-8" width="4" height="16" rx="2"/>
+          </g>
+        </svg>
+      </div>
+      <div class="tap-prompt">Tap to forge</div>
+    </div>
+  </section>
+
+  <div class="tickline">
+    <span>BLOCK <span id="block">001284</span></span>
+    <span>VALIDATOR · LIVE</span>
+    <span id="latency">42 MS</span>
+  </div>
+
+  <section class="bottom">
+    <div class="rail">
+      <div class="rail-row">
+        <div>
+          <div class="gauge-h">
+            <span class="gauge-l">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#dce87a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              Energy
+            </span>
+            <span class="gauge-v" id="energyV">100 / 100</span>
+          </div>
+          <div class="gauge-track"><div class="gauge-fill energy" id="energyFill" style="width:100%"></div></div>
+        </div>
+        <div>
+          <div class="gauge-h">
+            <span class="gauge-l">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#5b8def" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L15 9l7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></svg>
+              XP
+            </span>
+            <span class="gauge-v" id="xpV">0 / 200</span>
+          </div>
+          <div class="gauge-track"><div class="gauge-fill xp" id="xpFill" style="width:0%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="boosts-h">
+        <span class="boosts-t">Forge Modules</span>
+        <span class="boosts-sub" id="moduleHint">Tap to activate</span>
+      </div>
+      <div class="boosts">
+        <button class="boost" data-id="surge" id="boostSurge">
+          <div class="b-ico">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#dce87a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          </div>
+          <div class="b-name">Surge</div>
+          <div class="b-desc">×3 · 12s</div>
+          <div class="b-cost"><span class="dot"></span><span data-cost="surge">120</span></div>
+        </button>
+        <button class="boost" data-id="autotap" id="boostAuto">
+          <div class="b-ico">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#dce87a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3" fill="#dce87a"/></svg>
+          </div>
+          <div class="b-name">Auto Forge</div>
+          <div class="b-desc">+2/s · 30s</div>
+          <div class="b-cost"><span class="dot"></span><span data-cost="autotap">450</span></div>
+        </button>
+        <button class="boost" data-id="charge" id="boostCharge">
+          <div class="b-ico">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#dce87a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="7" width="12" height="10" rx="2"/><line x1="9" y1="3" x2="9" y2="7"/><line x1="15" y1="3" x2="15" y2="7"/><line x1="9" y1="21" x2="9" y2="17"/><line x1="15" y1="21" x2="15" y2="17"/></svg>
+          </div>
+          <div class="b-name">Recharge</div>
+          <div class="b-desc">Refill energy</div>
+          <div class="b-cost"><span class="dot"></span><span data-cost="charge">80</span></div>
+        </button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="burst" id="burst"><div class="burst-text" id="burstText"></div></div>
+<div class="notice" id="notice"></div>
+
+<script>
+const KEY = 'jutis.clicker.v2';
+const TIERS = [
+  {name:'Apprentice Forger',  xp:200,   per:1, crit:.05},
+  {name:'Initiate',           xp:500,   per:2, crit:.06},
+  {name:'Validator',          xp:1200,  per:3, crit:.07},
+  {name:'Sentinel',           xp:2800,  per:5, crit:.09},
+  {name:'Architect',          xp:6000,  per:8, crit:.12},
+  {name:'Forge Master',       xp:12000, per:13,crit:.15},
+  {name:'Canton Sovereign',   xp:24000, per:21,crit:.20},
+  {name:'Singularity',        xp:Infinity, per:34, crit:.25},
+];
+
+const state = JSON.parse(localStorage.getItem(KEY)||'null') || {
+  bal:0, xp:0, lvl:0, taps:0,
+  energy:100, energyMax:100,
+  surgeUntil:0, autoUntil:0, chargeCdUntil:0,
+};
+
+let combo = 1, comboTimer = 0, lastTap = 0;
+const COMBO_WINDOW = 750; // ms
+
+const $ = (id)=>document.getElementById(id);
+const stage = $('stage'), tap = $('tap'), burst = $('burst'), burstText = $('burstText'), notice = $('notice');
+
+// === Helpers ===
+function fmt(n){
+  if(n>=1e9)return (n/1e9).toFixed(2)+'B';
+  if(n>=1e6)return (n/1e6).toFixed(2)+'M';
+  if(n>=1e3)return (n/1e3).toFixed(2)+'K';
+  return Math.floor(n).toLocaleString();
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+function tier(){ return TIERS[state.lvl]; }
+function basePerTap(){ return tier().per; }
+function critRate(){ return tier().crit; }
+
+function showNotice(msg, ms=1400){
+  notice.textContent = msg; notice.classList.add('on');
+  clearTimeout(showNotice._t);
+  showNotice._t = setTimeout(()=>notice.classList.remove('on'), ms);
+}
+function showBurst(msg, ms=900){
+  burstText.textContent = msg; burst.classList.add('on');
+  clearTimeout(showBurst._t);
+  showBurst._t = setTimeout(()=>burst.classList.remove('on'), ms);
+  if (navigator.vibrate) navigator.vibrate(20);
+}
+
+function render(){
+  $('balanceNum').textContent = fmt(state.bal);
+  const t = tier();
+  $('tierName').textContent = t.name;
+  $('tierLevel').textContent = state.lvl + 1;
+  const xpPct = Math.min(state.xp / t.xp, 1) * 100;
+  $('tierFill').style.width = xpPct + '%';
+  $('tierNext').textContent = `${fmt(state.xp)} / ${fmt(t.xp)} XP`;
+  $('xpV').textContent = `${fmt(state.xp)} / ${fmt(t.xp)}`;
+  $('xpFill').style.width = xpPct + '%';
+
+  $('energyV').textContent = `${Math.floor(state.energy)} / ${state.energyMax}`;
+  const ef = $('energyFill');
+  const ePct = (state.energy/state.energyMax)*100;
+  ef.style.width = ePct+'%';
+  ef.classList.toggle('low', ePct < 25);
+
+  const surgeOn = Date.now() < state.surgeUntil;
+  const autoOn  = Date.now() < state.autoUntil;
+  const chargeCd = Math.max(0, state.chargeCdUntil - Date.now());
+  const perTap = Math.round(basePerTap() * (surgeOn?3:1) * combo);
+  const rate = autoOn ? 2 * (surgeOn?3:1) : 0;
+
+  $('perTap').textContent = '+' + perTap;
+  $('critRate').textContent = (critRate()*100).toFixed(0)+'%';
+  $('sessionTaps').textContent = state.taps;
+  $('rateLabel').textContent = '+' + rate + '/s';
+  $('rateLabel').style.color = rate>0?'var(--lime)':'var(--mute)';
+
+  // boost button states
+  setBoostUI('surge', surgeOn, state.surgeUntil);
+  setBoostUI('autotap', autoOn, state.autoUntil);
+  setBoostUI('charge', false, 0, chargeCd);
+
+  // status chips
+  const chips = $('statusChips');
+  chips.innerHTML = '';
+  if (surgeOn) chips.appendChild(makeChip(`SURGE ×3 · ${Math.ceil((state.surgeUntil-Date.now())/1000)}s`));
+  if (autoOn)  chips.appendChild(makeChip(`AUTO · ${Math.ceil((state.autoUntil-Date.now())/1000)}s`));
+  if (combo > 1) chips.appendChild(makeChip(`COMBO ×${combo}`));
+}
+
+function setBoostUI(id, active, until, cd){
+  const map = { surge:'boostSurge', autotap:'boostAuto', charge:'boostCharge' };
+  const btn = $(map[id]);
+  if (!btn) return;
+  // affordable?
+  const cost = parseInt(btn.querySelector('[data-cost]').textContent.replace(/,/g,''));
+  btn.classList.toggle('aff', state.bal >= cost && !active && !cd);
+  btn.classList.toggle('active', active);
+  btn.classList.toggle('locked', !!cd && !active);
+
+  // active timer
+  let timer = btn.querySelector('.b-active-time');
+  if (active) {
+    if (!timer) { timer = document.createElement('div'); timer.className='b-active-time'; btn.appendChild(timer); }
+    timer.textContent = Math.ceil((until-Date.now())/1000)+'s';
+  } else if (timer) timer.remove();
+
+  // cooldown overlay
+  let cdEl = btn.querySelector('.b-cd');
+  if (cd) {
+    if (!cdEl) { cdEl = document.createElement('div'); cdEl.className='b-cd'; btn.appendChild(cdEl); }
+    cdEl.textContent = Math.ceil(cd/1000)+'s';
+  } else if (cdEl) cdEl.remove();
+}
+function makeChip(text){
+  const c = document.createElement('div');
+  c.className = 'chip';
+  c.textContent = text;
+  return c;
+}
+
+// === Tap handler ===
+function onTap(e){
+  if (state.energy < 1) {
+    showNotice('Energy depleted', 900);
+    return;
+  }
+
+  const rect = tap.getBoundingClientRect();
+  const evt = e.touches?.[0] || e;
+  const x = evt.clientX - rect.left;
+  const y = evt.clientY - rect.top;
+
+  // combo
+  const now = Date.now();
+  if (now - lastTap < COMBO_WINDOW) {
+    combo = Math.min(combo + 0.25, 5);
+  } else {
+    combo = 1;
+  }
+  lastTap = now;
+  comboTimer = COMBO_WINDOW;
+
+  const isCrit = Math.random() < critRate();
+  const baseAmt = Math.round(basePerTap() * (Date.now() < state.surgeUntil ? 3 : 1) * combo);
+  const amt = isCrit ? baseAmt * 5 : baseAmt;
+
+  state.bal += amt;
+  state.xp += amt;
+  state.taps += 1;
+  state.energy = Math.max(0, state.energy - 1);
+
+  // Level up
+  while (state.xp >= tier().xp && state.lvl < TIERS.length - 1) {
+    state.xp -= tier().xp;
+    state.lvl += 1;
+    showBurst(`LVL ${state.lvl + 1}`);
+    showNotice(`Promoted: ${tier().name}`, 1800);
+  }
+
+  // Floater
+  spawnFloater(x, y, amt, isCrit);
+  if (isCrit) spawnSparks(x, y);
+
+  // Tap pulse
+  tap.classList.add('is-tapping');
+  clearTimeout(onTap._t);
+  onTap._t = setTimeout(()=>tap.classList.remove('is-tapping'), 130);
+
+  // Combo UI
+  $('combo').classList.add('on');
+  $('comboX').textContent = '×' + combo.toFixed(2).replace(/\.?0+$/,'');
+
+  if (navigator.vibrate) navigator.vibrate(isCrit ? 25 : 6);
+  render(); save();
+}
+
+function spawnFloater(x, y, amt, crit){
+  const f = document.createElement('div');
+  f.className = 'floater' + (crit?' crit':'');
+  f.style.left = x+'px'; f.style.top = y+'px';
+  f.textContent = (crit?'CRIT +':'+') + fmt(amt);
+  tap.appendChild(f);
+  setTimeout(()=>f.remove(), 900);
+}
+function spawnSparks(x, y){
+  for (let i=0;i<8;i++){
+    const s = document.createElement('div');
+    s.className = 'spark';
+    s.style.left = x+'px'; s.style.top = y+'px';
+    const ang = (Math.PI*2)*(i/8);
+    const dist = 60 + Math.random()*30;
+    s.style.setProperty('--end', `translate(${Math.cos(ang)*dist - 50}%, ${Math.sin(ang)*dist - 50}%)`);
+    tap.appendChild(s);
+    setTimeout(()=>s.remove(), 750);
+  }
+}
+
+tap.addEventListener('click', onTap);
+tap.addEventListener('touchstart', e=>{e.preventDefault();onTap(e);}, {passive:false});
+
+// === Boosts ===
+const COSTS = { surge:120, autotap:450, charge:80 };
+const CD = { charge:30000 };
+
+function tryActivate(id){
+  const cost = COSTS[id];
+  if (state.bal < cost) { showNotice('Not enough CANT'); return; }
+  if (id==='surge') {
+    if (Date.now() < state.surgeUntil) return;
+    state.bal -= cost;
+    state.surgeUntil = Date.now() + 12000;
+    showBurst('SURGE');
+  } else if (id==='autotap') {
+    if (Date.now() < state.autoUntil) return;
+    state.bal -= cost;
+    state.autoUntil = Date.now() + 30000;
+    showBurst('AUTO');
+  } else if (id==='charge') {
+    if (Date.now() < state.chargeCdUntil) return;
+    state.bal -= cost;
+    state.energy = state.energyMax;
+    state.chargeCdUntil = Date.now() + CD.charge;
+    showNotice('Energy refilled', 1100);
+  }
+  render(); save();
+}
+$('boostSurge').onclick = ()=>tryActivate('surge');
+$('boostAuto').onclick  = ()=>tryActivate('autotap');
+$('boostCharge').onclick= ()=>tryActivate('charge');
+
+// === Loops ===
+let lastTick = Date.now();
+setInterval(()=>{
+  const now = Date.now();
+  const dt = (now - lastTick)/1000;
+  lastTick = now;
+
+  // energy regen
+  state.energy = Math.min(state.energyMax, state.energy + 1.2 * dt);
+
+  // auto forge
+  if (now < state.autoUntil) {
+    const surgeMul = now < state.surgeUntil ? 3 : 1;
+    const gain = 2 * surgeMul * dt;
+    state.bal += gain;
+    state.xp += gain;
+    while (state.xp >= tier().xp && state.lvl < TIERS.length - 1) {
+      state.xp -= tier().xp;
+      state.lvl += 1;
+      showBurst(`LVL ${state.lvl + 1}`);
+    }
+  }
+
+  // combo decay
+  if (combo > 1) {
+    comboTimer -= 100;
+    if (comboTimer <= 0) {
+      combo = 1;
+      $('combo').classList.remove('on');
+    }
+    $('comboFill').style.width = Math.max(0, comboTimer / COMBO_WINDOW * 100) + '%';
+  }
+
+  // block ticker
+  $('block').textContent = String(1284 + Math.floor((Date.now()/3000) % 99999)).padStart(6,'0');
+  $('latency').textContent = (38 + Math.floor(Math.random()*12)) + ' MS';
+
+  render();
+}, 100);
+
+setInterval(save, 5000);
+window.addEventListener('beforeunload', save);
+
+render();
+</script>
+</body></html>

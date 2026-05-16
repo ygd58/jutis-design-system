@@ -1,0 +1,1510 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Jutis — Android App</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--lime:#dce87a;--ink:#0a0b0f;--bg:#1a1d23;--card:#232730;--card2:#2a2e38;--line:#2e323c;--mute:#9aa1ac;--fg:#e6e8ec}
+html,body{min-height:100%;background:#13161b;color:var(--fg);font-family:'Inter',system-ui}
+.material-symbols-outlined{font-family:'Material Symbols Outlined';font-weight:400;font-style:normal;font-size:inherit;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;-webkit-font-feature-settings:'liga';font-feature-settings:'liga';-webkit-font-smoothing:antialiased}
+
+/* page shell */
+.page-shell{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 16px;
+  background:radial-gradient(ellipse at 60% 10%,rgba(220,232,122,.08),transparent 55%),
+  radial-gradient(ellipse at 20% 90%,rgba(74,158,255,.05),transparent 50%),#13161b}
+.top-nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;
+  padding:14px 24px;background:rgba(19,22,27,.9);border-bottom:1px solid rgba(255,255,255,.04);backdrop-filter:blur(12px)}
+.tn-brand{display:flex;align-items:center;gap:8px}
+.tn-word{font-family:'Plus Jakarta Sans';font-weight:800;font-size:14px;letter-spacing:.2em;color:var(--fg)}
+.tn-tag{font:600 10px 'JetBrains Mono';color:var(--mute);padding:3px 8px;border:1px solid var(--line);border-radius:9999px;letter-spacing:.1em}
+.tn-back{display:flex;align-items:center;gap:6px;font:500 13px 'Inter';color:var(--mute);cursor:pointer;text-decoration:none;transition:color .2s}
+.tn-back:hover{color:var(--fg)}
+.tn-back .mi{font-size:18px}
+</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+<nav class="top-nav">
+  <a class="tn-back" href="../index.html"><span class="material-symbols-outlined mi">arrow_back</span>Back</a>
+  <div class="tn-brand">
+    <span class="tn-word">JUTIS</span>
+    <span class="tn-tag">Android · v0.9</span>
+  </div>
+  <div style="width:60px"></div>
+</nav>
+
+<div id="root"></div>
+<script type="text/babel" src="../android-frame.jsx"></script>
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+/* ── Shared design tokens ──────────────────────────── */
+const C = {
+  bg: '#1a1d23', card: '#232730', card2: '#2a2e38',
+  line: '#2e323c', mute: '#9aa1ac', fg: '#e6e8ec',
+  lime: '#dce87a', ink: '#0a0b0f',
+  green: '#4ade80', red: '#f87171', blue: '#4a9eff',
+};
+
+/* ── Jutis logo mark (inline SVG) ──────────────────── */
+function JutisMark({ size = 32 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 32 32" style={{display:'block',filter:'drop-shadow(0 0 6px rgba(220,232,122,.4))'}}>
+      <circle cx="16" cy="16" r="15.5" fill="#1a1d23"/>
+      <circle cx="16" cy="16" r="15.5" fill="none" stroke="#2e323c" strokeWidth="1"/>
+      <g transform="translate(16 16)">
+        <rect x="-9" y="-9" width="18" height="18" fill="none" stroke="#dce87a" strokeWidth="1.8" rx="4" transform="rotate(45)"/>
+        <rect x="-9" y="-9" width="18" height="18" fill="none" stroke="#e6e8ec" strokeWidth="1" strokeOpacity=".22" rx="4" transform="rotate(12)"/>
+        <rect x="-1.75" y="-6.5" width="3.5" height="13" fill="#dce87a" rx="1.75"/>
+      </g>
+    </svg>
+  );
+}
+
+/* ── Icon helper ───────────────────────────────────── */
+/* ── Icon helper — pure inline SVG paths, zero font dependency ─── */
+const SVG_PATHS = {
+  home: 'M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z',
+  account_balance_wallet: 'M21 18v1c0 1.1-.9 2-2 2H5c-1.11 0-2-.9-2-2V5c0-1.1.89-2 2-2h14c1.1 0 2 .9 2 2v1h-9c-1.11 0-2 .9-2 2v8c0 1.1.89 2 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z',
+  swap_horiz: 'M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z',
+  sports_esports: 'M15 7.5V2H9v5.5l3 3 3-3zM7.5 9H2v6h5.5l3-3-3-3zM9 16.5V22h6v-5.5l-3-3-3 3zM16.5 9l-3 3 3 3H22V9h-5.5z',
+  shield: 'M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z',
+  settings: 'M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z',
+  send: 'M2.01 21L23 12 2.01 3 2 10l15 2-15 2z',
+  download: 'M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z',
+  arrow_back: 'M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z',
+  arrow_upward: 'M4 12l1.41 1.41L11 7.83V20h2V7.83l5.58 5.59L20 12l-8-8-8 8z',
+  arrow_downward: 'M20 12l-1.41-1.41L13 16.17V4h-2v12.17l-5.58-5.59L4 12l8 8 8-8z',
+  trending_up: 'M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z',
+  notifications: 'M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z',
+  add: 'M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z',
+  warning: 'M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z',
+  check_circle: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5l-4.5-4.5 1.41-1.41L10 13.67l7.59-7.59L19 7.5l-9 9z',
+  more_horiz: 'M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z',
+  workspace_premium: 'M9.68 13.69L12 11.93l2.31 1.76-.88-2.85L15.75 9h-2.84L12 6.19 11.09 9H8.25l2.31 1.84-.88 2.85zM20 10c0-4.42-3.58-8-8-8s-8 3.58-8 8c0 2.94 1.59 5.51 3.96 6.93L7 21h5v-1h2v1h5l-.96-4.07C20.41 15.51 22 12.94 22 10h-2z',
+  bolt: 'M7 2v11h3v9l7-12h-4l4-8z',
+  link_off: 'M17 7h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1 0 1.43-.98 2.63-2.31 2.98l1.46 1.46C20.88 15.61 22 13.87 22 12c0-2.76-2.24-5-5-5zm-1 4h-2.19l2 2H16v-2zM2 4.27l3.11 3.11C3.29 8.12 2 9.91 2 12c0 2.76 2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1 0-1.59 1.21-2.9 2.76-3.07L8.73 11H8v2h2.73L13 15.27V17h1.73l2.27 2.27L18.46 18 3.27 2.82 2 4.27z',
+  lock_person: 'M12 1C9.24 1 7 3.24 7 6v2H5v14h14V8h-2V6c0-2.76-2.24-5-5-5zm0 2c1.66 0 3 1.34 3 3v2H9V6c0-1.66 1.34-3 3-3zm0 9c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2z',
+  verified_user: 'M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z',
+  sync_problem: 'M3 12c0 2.21.91 4.2 2.36 5.64L3 20h6v-6l-2.24 2.24C5.68 15.15 5 13.66 5 12c0-2.61 1.67-4.83 4-5.65V4.26C5.55 5.15 3 8.27 3 12zm8 5h2v-2h-2v2zm6.64-10.64L20 4h-6v6l2.24-2.24C17.32 8.85 18 10.34 18 12c0 2.61-1.67 4.83-4 5.65v2.09c3.45-.89 6-3.91 6-7.74 0-2.21-.91-4.2-2.36-5.64zM11 9h2V7h-2v2z',
+  block: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM4 12c0-4.42 3.58-8 8-8 1.85 0 3.55.63 4.9 1.68L5.68 16.9C4.63 15.55 4 13.85 4 12zm8 8c-1.85 0-3.55-.63-4.9-1.68l11.22-11.22C19.37 8.45 20 10.15 20 12c0 4.42-3.58 8-8 8z',
+  radar: 'M19.07 4.93l-1.41 1.41A8.014 8.014 0 0120 12c0 4.42-3.58 8-8 8s-8-3.58-8-8c0-4.07 3.03-7.44 7-7.93v2.02C8.16 6.57 6 9.03 6 12c0 3.31 2.69 6 6 6s6-2.69 6-6c0-1.66-.67-3.16-1.76-4.24l-1.41 1.41A3.97 3.97 0 0116 12c0 2.21-1.79 4-4 4s-4-1.79-4-4 1.79-4 4-4v2l3-3-3-3v2c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6c0-1.66-.67-3.16-1.76-4.24L19.07 4.93zM13 3h-2v10h2V3z',
+  timer: 'M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61l1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42A8.962 8.962 0 0012 4c-4.97 0-9 4.03-9 9s4.02 9 9 9 9-4.03 9-9c0-2.12-.74-4.07-1.97-5.61zM12 20c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z',
+  touch_app: 'M9 11.24V7.5C9 6.12 10.12 5 11.5 5S14 6.12 14 7.5v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63l-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v10.74l-3.43-.72c-.08-.01-.15-.03-.24-.03-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38z',
+  energy_savings_leaf: 'M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22l1-2.3A4.49 4.49 0 008 20C19 20 22 3 22 3c-1 2-8 2-8 2 4.86-5 8-2 8-2S22 .5 17 8z',
+  security: 'M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 4l5 2.18V11c0 3.5-2.33 6.79-5 7.93C9.33 17.79 7 14.5 7 11V7.18L12 5z',
+  person: 'M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z',
+  language: 'M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm6.93 6h-2.95c-.32-1.25-.78-2.45-1.38-3.56 1.84.63 3.37 1.91 4.33 3.56zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2 0 .68.06 1.34.14 2H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56-1.84-.63-3.37-1.9-4.33-3.56zm2.95-8H5.08c.96-1.66 2.49-2.93 4.33-3.56C8.81 5.55 8.35 6.75 8.03 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2 0-.68.07-1.35.16-2h4.68c.09.65.16 1.32.16 2 0 .68-.07 1.34-.16 2zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95c-.96 1.65-2.49 2.93-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2 0-.68-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z',
+  dark_mode: 'M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z',
+  light_mode: 'M6.76 4.84l-1.8-1.79-1.41 1.41 1.79 1.79 1.42-1.41zM4 10.5H1v2h3v-2zm9-9.95h-2V3.5h2V.55zm7.45 3.91l-1.41-1.41-1.79 1.79 1.41 1.41 1.79-1.79zm-3.21 13.7l1.79 1.8 1.41-1.41-1.8-1.79-1.4 1.4zM20 10.5v2h3v-2h-3zm-8-5c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm-1 16.95h2V19.5h-2v2.95zm-7.45-3.91l1.41 1.41 1.79-1.8-1.41-1.41-1.79 1.8z',
+  auto_awesome: 'M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25L19 15z',
+  help: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z',
+  logout: 'M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z',
+  chevron_right: 'M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z',
+  expand_more: 'M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z',
+  tune: 'M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z',
+  refresh: 'M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z',
+  swap_vert: 'M16 17.01V10h-2v7.01h-3L15 21l4-3.99h-3zM9 3L5 6.99h3V14h2V6.99h3L9 3z',
+  content_copy: 'M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z',
+  share: 'M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z',
+  qr_code: 'M3 11h8V3H3v8zm2-6h4v4H5V5zm8-2v8h8V3h-8zm6 6h-4V5h4v4zM3 21h8v-8H3v8zm2-6h4v4H5v-4zm8 0h2v2h-2zm2-2h2v2h-2zm-2 4h2v2h-2zm2 2h2v2h-2zm2-2h2v2h-2zm-2-4h2v2h-2zm2 0h2v2h-2zm0 4h2v2h-2z',
+  check: 'M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z',
+  close: 'M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',
+  lock: 'M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z',
+};
+
+function Icon({ n, size=22, color, style:extra }) {
+  const d = SVG_PATHS[n];
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" style={{flexShrink:0,display:'inline-block',...extra}}>
+      {d ? <path d={d} fill={color||'currentColor'}/> : <circle cx="12" cy="12" r="6" fill={color||'currentColor'} opacity=".4"/>}
+    </svg>
+  );
+}
+
+/* ── Token chip ────────────────────────────────────── */
+const TOKENS = {
+  CANT: { g:'C', bg:'rgba(220,232,122,.18)', fg:'#dce87a', rate:1, bal:8234.56 },
+  USDC: { g:'$', bg:'rgba(74,158,255,.18)',  fg:'#4a9eff', rate:0.023, bal:2156 },
+  WETH: { g:'Ξ', bg:'rgba(98,126,234,.18)',  fg:'#627eea', rate:0.00042, bal:12.45 },
+  WBTC: { g:'₿', bg:'rgba(247,147,26,.18)',  fg:'#f7931a', rate:0.0000085, bal:0.82 },
+};
+function TokenDot({ sym, size=36 }) {
+  const t = TOKENS[sym] || TOKENS.CANT;
+  return (
+    <div style={{width:size,height:size,borderRadius:'50%',background:t.bg,color:t.fg,
+      display:'flex',alignItems:'center',justifyContent:'center',
+      fontFamily:'Plus Jakarta Sans',fontWeight:800,fontSize:size*.38,flexShrink:0}}>
+      {t.g}
+    </div>
+  );
+}
+
+/* ── Status pill ───────────────────────────────────── */
+function Pill({ children, tone='live' }) {
+  const tones = {
+    live:    {bg:'rgba(220,232,122,.1)', bd:'rgba(220,232,122,.25)', fg:'#dce87a'},
+    success: {bg:'rgba(74,222,128,.1)', bd:'rgba(74,222,128,.3)', fg:'#4ade80'},
+    danger:  {bg:'rgba(248,113,113,.1)', bd:'rgba(248,113,113,.3)', fg:'#f87171'},
+    info:    {bg:'rgba(74,158,255,.1)', bd:'rgba(74,158,255,.3)', fg:'#4a9eff'},
+    muted:   {bg:'rgba(154,161,172,.08)', bd:'rgba(154,161,172,.2)', fg:'#9aa1ac'},
+  };
+  const t = tones[tone] || tones.live;
+  return (
+    <span style={{display:'inline-flex',alignItems:'center',gap:5,padding:'3px 9px',borderRadius:9999,
+      background:t.bg,border:`1px solid ${t.bd}`,color:t.fg,
+      fontSize:10,fontWeight:700,letterSpacing:'.1em',textTransform:'uppercase',fontFamily:'Inter'}}>
+      {children}
+    </span>
+  );
+}
+
+/* ── Quick action button ───────────────────────────── */
+function QA({ icon, label, onClick, accent, C }) {
+  return (
+    <button onClick={onClick} style={{
+      flex:1,display:'flex',flexDirection:'column',alignItems:'center',gap:7,padding:'14px 6px',
+      background:C.card,border:`1px solid ${C.line}`,borderRadius:16,cursor:'pointer',
+      transition:'all .22s',color:C.fg
+    }}
+    onMouseDown={e=>e.currentTarget.style.transform='scale(.95)'}
+    onMouseUp={e=>e.currentTarget.style.transform=''}
+    onTouchStart={e=>e.currentTarget.style.transform='scale(.95)'}
+    onTouchEnd={e=>e.currentTarget.style.transform=''}>
+      <div style={{width:42,height:42,borderRadius:13,
+        background:accent?C.lime:`${C.lime}18`,
+        display:'flex',alignItems:'center',justifyContent:'center'}}>
+        <Icon n={icon} size={22} color={accent?C.ink:C.lime}/>
+      </div>
+      <span style={{fontSize:11,fontWeight:600,fontFamily:'Inter',color:C.fg}}>{label}</span>
+    </button>
+  );
+}
+
+/* ─────────────────────────────────────────────────────
+   SCREEN 1: HOME
+   ───────────────────────────────────────────────────── */
+function HomeScreen({ goTo, C }) {
+  useEffect(()=>{
+    // apply theme colors to bg
+    document.body.style.background = C.shell;
+  },[C]);
+  const [bal, setBal] = useState(0);
+  useEffect(() => {
+    const t0 = performance.now();
+    const dur = 1800;
+    const fn = t => {
+      const p = Math.min((t-t0)/dur, 1);
+      const e = 1-Math.pow(1-p,3);
+      setBal(e * 12458.32);
+      if(p<1) requestAnimationFrame(fn);
+    };
+    requestAnimationFrame(fn);
+  }, []);
+
+  const txs = [
+    { icon:'arrow_upward', name:'Sent CANT', addr:'To: 0x1a2b…3c4d', amt:'-125.00', color:C.red, when:'2h ago' },
+    { icon:'arrow_downward', name:'Received CANT', addr:'From: 0x5e6f…', amt:'+500.00', color:C.green, when:'5h ago' },
+    { icon:'swap_horiz', name:'Swapped USDT→CANT', addr:'Rate: 0.023', amt:'-1,000 USDT', color:C.fg, when:'Yesterday' },
+  ];
+
+  return (
+    <div style={{background:C.bg,minHeight:'100%',paddingBottom:80}}>
+      {/* Header */}
+      <div style={{padding:'14px 18px 0',display:'flex',alignItems:'center',justifyContent:'space-between'}}>
+        <JutisMark size={34}/>
+        <div style={{display:'flex',alignItems:'center',gap:10}}>
+          <Pill>Canton · Live</Pill>
+          <button style={{width:36,height:36,borderRadius:11,background:C.card,border:`1px solid ${C.line}`,
+            display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer'}}>
+            <Icon n="notifications" size={20} color={C.mute}/>
+          </button>
+        </div>
+      </div>
+
+      {/* Balance hero */}
+      <div style={{margin:'16px 14px 0',padding:'22px 20px',
+        background:`linear-gradient(145deg,${C.card2},${C.bg})`,
+        border:`1px solid rgba(220,232,122,.22)`,borderRadius:22,position:'relative',overflow:'hidden'}}>
+        <div style={{position:'absolute',top:-40,right:-40,width:160,height:160,
+          background:'radial-gradient(circle,rgba(220,232,122,.28),transparent 60%)',filter:'blur(30px)',pointerEvents:'none'}}/>
+        <div style={{position:'relative'}}>
+          <div style={{fontSize:12,color:C.mute,fontFamily:'JetBrains Mono',letterSpacing:'.08em',marginBottom:6}}>TOTAL BALANCE</div>
+          <div style={{fontFamily:'Plus Jakarta Sans',fontWeight:700,fontSize:36,letterSpacing:'-.025em',
+            background:'linear-gradient(180deg,#f0f2f5,#e6e8ec 55%,#9aa1ac)',
+            WebkitBackgroundClip:'text',backgroundClip:'text',color:'transparent'}}>
+            ${bal.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+          </div>
+          <div style={{display:'flex',alignItems:'center',gap:6,marginTop:8}}>
+            <Icon n="trending_up" size={14} color={C.green}/>
+            <span style={{fontSize:11,fontFamily:'JetBrains Mono',color:C.green,fontWeight:600}}>+2.4% · 24h</span>
+          </div>
+        </div>
+        {/* token chips */}
+        <div style={{display:'flex',gap:8,marginTop:16,position:'relative'}}>
+          {[['CANT','8,234.56','#dce87a'],['USDC','2,156.00','#4a9eff'],['WETH','12.45','#627eea']].map(([s,v,c])=>(
+            <div key={s} style={{flex:1,padding:'8px 10px',background:'rgba(10,11,15,.45)',border:`1px solid ${C.line}`,borderRadius:12}}>
+              <div style={{fontSize:9,fontFamily:'JetBrains Mono',color:C.mute,letterSpacing:'.1em',textTransform:'uppercase',marginBottom:3}}>{s}</div>
+              <div style={{fontSize:13,fontFamily:'Plus Jakarta Sans',fontWeight:700,color:C.fg}}>{v}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Quick actions */}
+      <div style={{display:'flex',gap:10,padding:'14px 14px 0'}}>
+        <QA icon="send" label="Send" onClick={()=>goTo('send')} C={C}/>
+        <QA icon="download" label="Receive" onClick={()=>goTo('receive')} C={C}/>
+        <QA icon="swap_horiz" label="Bridge" onClick={()=>goTo('bridge')} accent C={C}/>
+        <QA icon="sports_esports" label="Game" onClick={()=>goTo('game')} C={C}/>
+      </div>
+
+      {/* Recent transactions */}
+      <div style={{margin:'16px 14px 0',padding:'16px',background:C.card,border:`1px solid ${C.line}`,borderRadius:18}}>
+        <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:14}}>
+          <span style={{fontFamily:'Plus Jakarta Sans',fontWeight:600,fontSize:14,color:C.fg}}>Recent Activity</span>
+          <span style={{fontSize:11,fontFamily:'JetBrains Mono',color:C.lime,cursor:'pointer'}}>View All</span>
+        </div>
+        <div style={{display:'flex',flexDirection:'column',gap:4}}>
+          {txs.map((tx,i)=>(
+            <div key={i} style={{display:'flex',alignItems:'center',gap:12,padding:'10px 0',
+              borderBottom: i<txs.length-1?`1px solid rgba(255,255,255,.04)`:'none'}}>
+              <div style={{width:36,height:36,borderRadius:50,background:'rgba(220,232,122,.1)',
+                display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
+                <Icon n={tx.icon} size={18} color={C.lime}/>
+              </div>
+              <div style={{flex:1,minWidth:0}}>
+                <div style={{fontSize:13,fontWeight:500,color:C.fg,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{tx.name}</div>
+                <div style={{fontSize:10,fontFamily:'JetBrains Mono',color:C.mute,marginTop:2}}>{tx.addr}</div>
+              </div>
+              <div style={{textAlign:'right',flexShrink:0}}>
+                <div style={{fontSize:12,fontWeight:700,fontFamily:'Plus Jakarta Sans',color:tx.color}}>{tx.amt}</div>
+                <div style={{fontSize:9,color:C.mute,marginTop:2}}>{tx.when}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Token holdings */}
+      <div style={{margin:'12px 14px 0',padding:'16px',background:C.card,border:`1px solid ${C.line}`,borderRadius:18}}>
+        <div style={{fontFamily:'Plus Jakarta Sans',fontWeight:600,fontSize:14,color:C.fg,marginBottom:12}}>Holdings</div>
+        {Object.entries(TOKENS).map(([sym, tok])=>(
+          <div key={sym} style={{display:'flex',alignItems:'center',gap:12,padding:'10px 0',
+            borderBottom:`1px solid rgba(255,255,255,.04)`}}>
+            <TokenDot sym={sym} size={36}/>
+            <div style={{flex:1}}>
+              <div style={{fontSize:13,fontWeight:700,fontFamily:'Plus Jakarta Sans',color:C.fg}}>{sym}</div>
+              <div style={{fontSize:10,fontFamily:'JetBrains Mono',color:C.mute,marginTop:1}}>{sym==='CANT'?'Canton Coin':sym==='USDC'?'USD Coin':sym==='WETH'?'Wrapped Ether':'Wrapped Bitcoin'}</div>
+            </div>
+            <div style={{textAlign:'right'}}>
+              <div style={{fontSize:13,fontWeight:700,fontFamily:'Plus Jakarta Sans',color:C.fg}}>{tok.bal.toLocaleString()}</div>
+              <div style={{fontSize:10,fontFamily:'JetBrains Mono',color:sym==='WBTC'?C.red:C.green,marginTop:1}}>{sym==='WBTC'?'▼ −1.2%':sym==='USDC'?'± 0.01%':'▲ +2.4%'}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────────────────
+   SCREEN 2: BRIDGE / SWAP
+   ───────────────────────────────────────────────────── */
+function BridgeScreen({ goTo, C }) {
+  const [from, setFrom] = useState('CANT');
+  const [to, setTo] = useState('USDC');
+  const [amt, setAmt] = useState('500');
+  const [swapped, setSwapped] = useState(false);
+  const result = ((parseFloat(amt)||0)*TOKENS[to].rate/TOKENS[from].rate).toFixed(6);
+
+  const doSwap = () => {
+    setFrom(to); setTo(from);
+    setAmt(result);
+  };
+
+  return (
+    <div style={{background:C.bg,minHeight:'100%',paddingBottom:80}}>
+      <div style={{padding:'14px 18px',display:'flex',alignItems:'center',gap:12,borderBottom:`1px solid rgba(255,255,255,.04)`}}>
+        <button onClick={()=>goTo('home')} style={{width:36,height:36,borderRadius:11,background:C.card,border:`1px solid ${C.line}`,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer'}}>
+          <Icon n="arrow_back" size={20} color={C.mute}/>
+        </button>
+        <div>
+          <div style={{fontFamily:'Plus Jakarta Sans',fontWeight:700,fontSize:16,color:C.fg}}>Canton Bridge</div>
+          <div style={{fontSize:10,fontFamily:'JetBrains Mono',color:C.mute}}>Instant cross-chain swaps</div>
+        </div>
+        <div style={{marginLeft:'auto'}}><Pill>Live</Pill></div>
+      </div>
+
+      <div style={{padding:'16px 14px'}}>
+        {/* You Pay */}
+        <div style={{marginBottom:6}}>
+          <div style={{display:'flex',justifyContent:'space-between',fontSize:11,fontFamily:'JetBrains Mono',color:C.mute,marginBottom:8}}>
+            <span>You Pay</span>
+            <span>Bal: <span style={{color:TOKENS[from].fg}}>{TOKENS[from].bal.toLocaleString()}</span></span>
+          </div>
+          <div style={{display:'flex',alignItems:'center',gap:12,padding:'14px 14px',
+            background:C.card,border:`1px solid ${C.line}`,borderRadius:16}}>
+            <div style={{display:'flex',alignItems:'center',gap:8,padding:'6px 10px',
+              background:'rgba(10,11,15,.5)',border:`1px solid ${C.line}`,borderRadius:10,flexShrink:0}}>
+              <TokenDot sym={from} size={26}/>
+              <span style={{fontFamily:'Plus Jakarta Sans',fontWeight:700,fontSize:13,color:C.fg}}>{from}</span>
+              <Icon n="expand_more" size={15} color={C.mute}/>
+            </div>
+            <input type="number" value={amt} onChange={e=>setAmt(e.target.value)}
+              style={{flex:1,textAlign:'right',fontFamily:'Plus Jakarta Sans',fontWeight:700,fontSize:24,
+                background:'transparent',border:'none',outline:'none',color:C.fg}}/>
+          </div>
+        </div>
+
+        {/* Swap button */}
+        <div style={{display:'flex',justifyContent:'center',margin:'-2px 0',zIndex:2,position:'relative'}}>
+          <button onClick={doSwap} style={{
+            width:44,height:44,borderRadius:'50%',
+            background:C.bg,border:`2px solid rgba(220,232,122,.35)`,
+            display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',color:C.lime,
+            transition:'transform .4s cubic-bezier(.34,1.56,.64,1)',boxShadow:`0 0 0 4px ${C.bg}`
+          }}
+          onMouseEnter={e=>e.currentTarget.style.transform='rotate(180deg)'}
+          onMouseLeave={e=>e.currentTarget.style.transform=''}>
+            <Icon n="swap_vert" size={22} color={C.lime}/>
+          </button>
+        </div>
+
+        {/* You Receive */}
+        <div style={{marginTop:6,marginBottom:16}}>
+          <div style={{display:'flex',justifyContent:'space-between',fontSize:11,fontFamily:'JetBrains Mono',color:C.mute,marginBottom:8}}>
+            <span>You Receive</span>
+            <span>Bal: <span style={{color:TOKENS[to].fg}}>{TOKENS[to].bal.toLocaleString()}</span></span>
+          </div>
+          <div style={{display:'flex',alignItems:'center',gap:12,padding:'14px 14px',
+            background:C.card,border:`1px solid rgba(255,255,255,.05)`,borderRadius:16}}>
+            <div style={{display:'flex',alignItems:'center',gap:8,padding:'6px 10px',
+              background:'rgba(10,11,15,.5)',border:`1px solid ${C.line}`,borderRadius:10,flexShrink:0}}>
+              <TokenDot sym={to} size={26}/>
+              <span style={{fontFamily:'Plus Jakarta Sans',fontWeight:700,fontSize:13,color:C.fg}}>{to}</span>
+              <Icon n="expand_more" size={15} color={C.mute}/>
+            </div>
+            <div style={{flex:1,textAlign:'right',fontFamily:'Plus Jakarta Sans',fontWeight:700,fontSize:24,color:C.fg,opacity:.9}}>{result}</div>
+          </div>
+        </div>
+
+        {/* Rate info */}
+        <div style={{padding:'12px 14px',background:'rgba(10,11,15,.3)',borderRadius:12,marginBottom:16}}>
+          {[
+            ['Rate', `1 ${from} = ${(TOKENS[to].rate/TOKENS[from].rate).toFixed(6)} ${to}`, C.fg],
+            ['Fee (0.1%)', `~0.001 ${from}`, C.fg],
+            ['Settlement', '~3 seconds', C.lime],
+          ].map(([k,v,c])=>(
+            <div key={k} style={{display:'flex',justifyContent:'space-between',fontSize:11,fontFamily:'JetBrains Mono',marginBottom:6}}>
+              <span style={{color:C.mute}}>{k}</span>
+              <span style={{color:c,fontWeight:500}}>{v}</span>
+            </div>
+          ))}
+        </div>
+
+        {/* CTA */}
+        <button style={{
+          width:'100%',padding:'16px',borderRadius:16,border:'none',cursor:'pointer',
+          background:'linear-gradient(135deg,#eaf18b,#dce87a,#c8d96a)',
+          color:C.ink,fontFamily:'Plus Jakarta Sans',fontWeight:800,fontSize:16,
+          display:'flex',alignItems:'center',justifyContent:'center',gap:8,
+          boxShadow:'0 0 0 1px rgba(220,232,122,.4),0 12px 36px -6px rgba(220,232,122,.4)'
+        }}>
+          <Icon n="bolt" size={22} color={C.ink}/>
+          Swap Now
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────────────────
+   SCREEN 3: SEND
+   ───────────────────────────────────────────────────── */
+function SendScreen({ goTo, C }) {
+  const [step, setStep] = useState(0); // 0: form, 1: review, 2: done
+  const [token, setToken] = useState('CANT');
+
+  if (step === 2) return (
+    <div style={{background:C.bg,minHeight:'100%',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',padding:'32px 24px',gap:20}}>
+      <div style={{width:80,height:80,borderRadius:'50%',background:'rgba(74,222,128,.15)',border:'1px solid rgba(74,222,128,.35)',
+        display:'flex',alignItems:'center',justifyContent:'center',animation:'none'}}>
+        <Icon n="check_circle" size={42} color={C.green}/>
+      </div>
+      <div style={{textAlign:'center'}}>
+        <div style={{fontFamily:'Plus Jakarta Sans',fontWeight:700,fontSize:22,color:C.fg,marginBottom:8}}>Sent!</div>
+        <div style={{fontSize:13,color:C.mute,lineHeight:1.6}}>Transaction submitted to the Canton network. Usually settles in ~3 seconds.</div>
+      </div>
+      <div style={{padding:'12px 16px',background:C.card,border:`1px solid ${C.line}`,borderRadius:12,width:'100%',fontFamily:'JetBrains Mono',fontSize:11,color:C.mute,textAlign:'center'}}>
+        Tx Hash: <span style={{color:C.lime}}>0xf4a2…8b1c</span>
+      </div>
+      <button onClick={()=>{setStep(0);goTo('home');}} style={{
+        width:'100%',padding:14,borderRadius:14,border:'none',cursor:'pointer',
+        background:C.lime,color:C.ink,fontFamily:'Plus Jakarta Sans',fontWeight:700,fontSize:15}}>
+        Back to Home
+      </button>
+    </div>
+  );
+
+  return (
+    <div style={{background:C.bg,minHeight:'100%',paddingBottom:80}}>
+      <div style={{padding:'14px 18px',display:'flex',alignItems:'center',gap:12,borderBottom:`1px solid rgba(255,255,255,.04)`}}>
+        <button onClick={()=>step===1?setStep(0):goTo('home')} style={{width:36,height:36,borderRadius:11,background:C.card,border:`1px solid ${C.line}`,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer'}}>
+          <Icon n="arrow_back" size={20} color={C.mute}/>
+        </button>
+        <div style={{fontFamily:'Plus Jakarta Sans',fontWeight:700,fontSize:16,color:C.fg}}>{step===0?'Send Tokens':'Review & Confirm'}</div>
+        <div style={{marginLeft:'auto',display:'flex',gap:6}}>
+          {[0,1].map(i=><div key={i} style={{width:i===step?20:6,height:6,borderRadius:3,background:i===step?C.lime:C.line,transition:'width .3s'}}/>)}
+        </div>
+      </div>
+
+      <div style={{padding:'18px 14px'}}>
+        {step === 0 && <>
+          {/* Recipient */}
+          <div style={{marginBottom:14}}>
+            <label style={{display:'block',fontSize:11,fontFamily:'JetBrains Mono',color:C.mute,letterSpacing:'.1em',textTransform:'uppercase',marginBottom:8}}>Recipient</label>
+            <div style={{display:'flex',alignItems:'center',gap:10,padding:'13px 14px',
+              background:C.card,border:`1px solid ${C.line}`,borderRadius:14}}>
+              <Icon n="account_balance_wallet" size={18} color={C.mute}/>
+              <input placeholder="0x..." style={{flex:1,background:'transparent',border:'none',outline:'none',fontFamily:'JetBrains Mono',fontSize:13,color:C.fg}}/>
+              <Icon n="qr_code" size={18} color={C.lime} style={{cursor:'pointer'}}/>
+            </div>
+          </div>
+
+          {/* Token selector */}
+          <div style={{marginBottom:14}}>
+            <label style={{display:'block',fontSize:11,fontFamily:'JetBrains Mono',color:C.mute,letterSpacing:'.1em',textTransform:'uppercase',marginBottom:8}}>Token</label>
+            <div style={{display:'flex',gap:8}}>
+              {Object.keys(TOKENS).map(sym=>(
+                <button key={sym} onClick={()=>setToken(sym)} style={{
+                  flex:1,display:'flex',flexDirection:'column',alignItems:'center',gap:4,padding:'10px 4px',
+                  background:token===sym?`rgba(${sym==='CANT'?'220,232,122':sym==='USDC'?'74,158,255':'98,126,234'},.12)`:C.card,
+                  border:`1px solid ${token===sym?TOKENS[sym].fg:'rgba(255,255,255,.05)'}`,
+                  borderRadius:12,cursor:'pointer',transition:'all .2s'}}>
+                  <TokenDot sym={sym} size={28}/>
+                  <span style={{fontSize:9,fontFamily:'JetBrains Mono',color:C.fg,fontWeight:700}}>{sym}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Amount */}
+          <div style={{marginBottom:20}}>
+            <label style={{display:'block',fontSize:11,fontFamily:'JetBrains Mono',color:C.mute,letterSpacing:'.1em',textTransform:'uppercase',marginBottom:8}}>Amount</label>
+            <div style={{padding:'14px',background:C.card,border:`1px solid ${C.line}`,borderRadius:14}}>
+              <div style={{display:'flex',alignItems:'center',gap:10}}>
+                <TokenDot sym={token} size={32}/>
+                <input id="sendAmt" type="number" defaultValue="100" style={{flex:1,textAlign:'right',fontFamily:'Plus Jakarta Sans',fontWeight:700,fontSize:28,background:'transparent',border:'none',outline:'none',color:C.fg}}/>
+                <span style={{fontFamily:'JetBrains Mono',fontWeight:700,fontSize:13,color:TOKENS[token].fg}}>{token}</span>
+              </div>
+              <div style={{display:'flex',justifyContent:'space-between',marginTop:8,fontSize:10,fontFamily:'JetBrains Mono',color:C.mute}}>
+                <span>Available: {TOKENS[token].bal.toLocaleString()} {token}</span>
+                <span style={{color:C.lime,cursor:'pointer'}}>MAX</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Network fee */}
+          <div style={{display:'flex',justifyContent:'space-between',padding:'10px 12px',background:'rgba(255,255,255,.02)',border:`1px solid ${C.line}`,borderRadius:10,marginBottom:20,fontSize:11,fontFamily:'JetBrains Mono'}}>
+            <span style={{color:C.mute}}>Network Fee</span>
+            <span style={{color:C.fg}}>~0.0001 CANT</span>
+          </div>
+
+          <button onClick={()=>setStep(1)} style={{width:'100%',padding:15,borderRadius:14,border:'none',cursor:'pointer',background:C.lime,color:C.ink,fontFamily:'Plus Jakarta Sans',fontWeight:700,fontSize:15}}>
+            Review Transaction
+          </button>
+        </>}
+
+        {step === 1 && <>
+          <div style={{padding:'20px',background:C.card,border:`1px solid ${C.line}`,borderRadius:18,marginBottom:16}}>
+            {[
+              ['From', 'Main Wallet · 0x1a2b…3c4d'],
+              ['To', '0xABCD…1234'],
+              ['Amount', '100 CANT'],
+              ['Network', 'Canton'],
+              ['Fee', '~0.0001 CANT'],
+              ['Est. Time', '~3 seconds'],
+            ].map(([k,v])=>(
+              <div key={k} style={{display:'flex',justifyContent:'space-between',padding:'10px 0',borderBottom:`1px solid rgba(255,255,255,.04)`,fontSize:13}}>
+                <span style={{color:C.mute,fontFamily:'JetBrains Mono',fontSize:11}}>{k}</span>
+                <span style={{color:C.fg,fontFamily:'JetBrains Mono',fontSize:11,textAlign:'right',maxWidth:'60%'}}>{v}</span>
+              </div>
+            ))}
+          </div>
+          <button onClick={()=>setStep(2)} style={{width:'100%',padding:15,borderRadius:14,border:'none',cursor:'pointer',
+            background:'linear-gradient(135deg,#eaf18b,#dce87a,#c8d96a)',
+            color:C.ink,fontFamily:'Plus Jakarta Sans',fontWeight:800,fontSize:15,
+            display:'flex',alignItems:'center',justifyContent:'center',gap:8}}>
+            <Icon n="send" size={20} color={C.ink}/>Confirm & Send
+          </button>
+        </>}
+      </div>
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────────────────
+   SCREEN 4: RECEIVE / QR
+   ───────────────────────────────────────────────────── */
+function ReceiveScreen({ goTo, C }) {
+  const [copied, setCopied] = useState(false);
+  const addr = '0x1a2b3c4d5e6f7g8h9i0j1k2l3m4n5o6p';
+  const copy = () => { setCopied(true); setTimeout(()=>setCopied(false), 2000); };
+
+  return (
+    <div style={{background:C.bg,minHeight:'100%',paddingBottom:80}}>
+      <div style={{padding:'14px 18px',display:'flex',alignItems:'center',gap:12,borderBottom:`1px solid rgba(255,255,255,.04)`}}>
+        <button onClick={()=>goTo('home')} style={{width:36,height:36,borderRadius:11,background:C.card,border:`1px solid ${C.line}`,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer'}}>
+          <Icon n="arrow_back" size={20} color={C.mute}/>
+        </button>
+        <div>
+          <div style={{fontFamily:'Plus Jakarta Sans',fontWeight:700,fontSize:16,color:C.fg}}>Receive</div>
+          <div style={{fontSize:10,fontFamily:'JetBrains Mono',color:C.mute}}>Scan or share address</div>
+        </div>
+      </div>
+
+      <div style={{padding:'24px 16px',display:'flex',flexDirection:'column',alignItems:'center',gap:18}}>
+        {/* QR */}
+        <div style={{padding:16,background:'#fff',borderRadius:22,boxShadow:'0 0 40px rgba(220,232,122,.18)'}}>
+          <svg width="200" height="200" viewBox="0 0 144 144">
+            <rect width="144" height="144" fill="white"/>
+            <rect x="8" y="8" width="44" height="44" rx="6" fill="none" stroke="#1a1d23" strokeWidth="4"/>
+            <rect x="18" y="18" width="24" height="24" rx="3" fill="#1a1d23"/>
+            <rect x="92" y="8" width="44" height="44" rx="6" fill="none" stroke="#1a1d23" strokeWidth="4"/>
+            <rect x="102" y="18" width="24" height="24" rx="3" fill="#1a1d23"/>
+            <rect x="8" y="92" width="44" height="44" rx="6" fill="none" stroke="#1a1d23" strokeWidth="4"/>
+            <rect x="18" y="102" width="24" height="24" rx="3" fill="#1a1d23"/>
+            <rect x="60" y="8" width="8" height="8" rx="1" fill="#1a1d23"/>
+            <rect x="72" y="8" width="8" height="8" rx="1" fill="#dce87a"/>
+            <rect x="60" y="20" width="8" height="8" rx="1" fill="#dce87a"/>
+            <rect x="72" y="20" width="8" height="8" rx="1" fill="#1a1d23"/>
+            <rect x="60" y="60" width="24" height="24" rx="4" fill="#1a1d23"/>
+            <rect x="66" y="66" width="12" height="12" rx="2" fill="#dce87a"/>
+            <rect x="8" y="60" width="8" height="8" rx="1" fill="#1a1d23"/>
+            <rect x="20" y="60" width="8" height="8" rx="1" fill="#dce87a"/>
+            <rect x="32" y="60" width="8" height="8" rx="1" fill="#1a1d23"/>
+            <rect x="44" y="60" width="8" height="8" rx="1" fill="#dce87a"/>
+            <rect x="92" y="60" width="8" height="8" rx="1" fill="#dce87a"/>
+            <rect x="104" y="60" width="8" height="8" rx="1" fill="#1a1d23"/>
+            <rect x="116" y="60" width="8" height="8" rx="1" fill="#dce87a"/>
+            <rect x="128" y="60" width="8" height="8" rx="1" fill="#1a1d23"/>
+            <rect x="60" y="92" width="8" height="8" rx="1" fill="#dce87a"/>
+            <rect x="72" y="92" width="8" height="8" rx="1" fill="#1a1d23"/>
+            <rect x="84" y="92" width="8" height="8" rx="1" fill="#dce87a"/>
+            <rect x="60" y="104" width="8" height="8" rx="1" fill="#1a1d23"/>
+            <rect x="72" y="104" width="8" height="8" rx="1" fill="#dce87a"/>
+            <rect x="116" y="92" width="8" height="8" rx="1" fill="#1a1d23"/>
+            <rect x="128" y="104" width="8" height="8" rx="1" fill="#dce87a"/>
+          </svg>
+        </div>
+
+        {/* network badges */}
+        <div style={{display:'flex',gap:8}}>
+          <Pill>Canton</Pill>
+          <Pill tone="muted">All Assets</Pill>
+        </div>
+
+        {/* address */}
+        <div style={{width:'100%',padding:'14px 16px',background:C.card,border:`1px solid ${C.line}`,borderRadius:16}}>
+          <div style={{fontSize:10,fontFamily:'JetBrains Mono',color:C.mute,letterSpacing:'.1em',textTransform:'uppercase',marginBottom:6}}>Your Canton Address</div>
+          <div style={{fontFamily:'JetBrains Mono',fontSize:11,color:C.fg,marginBottom:12,lineHeight:1.6,wordBreak:'break-all'}}>{addr}</div>
+          <button onClick={copy} style={{
+            width:'100%',padding:'11px',borderRadius:11,border:'none',cursor:'pointer',transition:'all .25s',
+            background: copied ? 'rgba(74,222,128,.15)' : 'rgba(220,232,122,.1)',
+            color: copied ? C.green : C.lime,
+            fontFamily:'Plus Jakarta Sans',fontWeight:700,fontSize:13,
+            border: `1px solid ${copied?'rgba(74,222,128,.35)':'rgba(220,232,122,.3)'}`,
+            display:'flex',alignItems:'center',justifyContent:'center',gap:7
+          }}>
+            <Icon n={copied?'check':'content_copy'} size={17} color={copied?C.green:C.lime}/>
+            {copied ? 'Copied!' : 'Copy Address'}
+          </button>
+        </div>
+
+        {/* share */}
+        <button style={{
+          width:'100%',padding:'14px',borderRadius:14,border:`1px solid ${C.line}`,cursor:'pointer',
+          background:'transparent',color:C.mute,fontFamily:'Plus Jakarta Sans',fontWeight:600,fontSize:14,
+          display:'flex',alignItems:'center',justifyContent:'center',gap:8}}>
+          <Icon n="share" size={18} color={C.mute}/>
+          Share Address
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────────────────
+   SCREEN 5: SETTINGS
+   ───────────────────────────────────────────────────── */
+function SettingsScreen({ goTo, C, setTheme, themeName }) {
+  const items = [
+    { icon:'person', label:'Profile', sub:'john.doe@email.com' },
+    { icon:'security', label:'Security', sub:'Biometric · 2FA on' },
+    { icon:'notifications', label:'Notifications', sub:'All enabled' },
+    { icon:'language', label:'Network', sub:'Canton Mainnet' },
+    { icon:'shield', label:'Guardian', sub:'Active · monitoring', action:()=>goTo('guardian') },
+    { icon:'sports_esports', label:'Mini Game', sub:'Tap CANT to earn', action:()=>goTo('game') },
+    { icon:'help', label:'Help & Support', sub:'Docs · Contact' },
+  ];
+  return (
+    <div style={{background:C.bg,minHeight:'100%',paddingBottom:80}}>
+      {/* Profile header */}
+      <div style={{padding:'22px 18px',display:'flex',alignItems:'center',gap:16,
+        background:`linear-gradient(160deg,${C.card2},${C.bg})`,
+        borderBottom:`1px solid rgba(255,255,255,.06)`}}>
+        <div style={{width:60,height:60,borderRadius:'50%',background:'rgba(220,232,122,.18)',
+          color:C.lime,display:'flex',alignItems:'center',justifyContent:'center',
+          fontFamily:'Plus Jakarta Sans',fontWeight:800,fontSize:20,
+          border:`2px solid rgba(220,232,122,.35)`}}>JD</div>
+        <div>
+          <div style={{fontFamily:'Plus Jakarta Sans',fontWeight:700,fontSize:17,color:C.fg}}>John Doe</div>
+          <div style={{fontSize:11,fontFamily:'JetBrains Mono',color:C.mute,marginTop:2}}>john.doe@email.com</div>
+          <div style={{marginTop:6}}><Pill>Connected · Canton</Pill></div>
+        </div>
+      </div>
+
+      {/* Settings list */}
+      <div style={{padding:'14px 14px'}}>
+        {/* Theme switcher */}
+        <div style={{marginBottom:16}}>
+          <div style={{fontFamily:'Plus Jakarta Sans',fontWeight:700,fontSize:13,color:C.fg,marginBottom:10}}>Appearance</div>
+          <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:8}}>
+            {Object.entries(THEMES).map(([k,t])=>(
+              <button key={k} onClick={()=>setTheme(k)} style={{
+                padding:'12px 8px',borderRadius:14,border:`1px solid ${themeName===k?t.lime:C.line}`,
+                background:themeName===k?`${t.lime}12`:C.card,cursor:'pointer',
+                display:'flex',flexDirection:'column',alignItems:'center',gap:6,transition:'all .25s'
+              }}>
+                <div style={{width:32,height:32,borderRadius:10,
+                  background:k==='dark'?'#1a1d23':k==='light'?'#f0f1f4':'#05050a',
+                  border:`2px solid ${k==='dark'?'#dce87a':k==='light'?'#8fa818':'#00ffcc'}`,
+                  display:'flex',alignItems:'center',justifyContent:'center'}}>
+                  <Icon n={k==='dark'?'dark_mode':k==='light'?'light_mode':'auto_awesome'} size={16} color={k==='dark'?'#dce87a':k==='light'?'#8fa818':'#00ffcc'}/>
+                </div>
+                <span style={{fontFamily:'Plus Jakarta Sans',fontWeight:themeName===k?700:500,fontSize:11,color:themeName===k?t.lime:C.mute}}>{t.label}</span>
+                {themeName===k && <div style={{width:16,height:3,borderRadius:2,background:t.lime}}/>}
+              </button>
+            ))}
+          </div>
+        </div>
+
+      {items.map((item,i)=>(
+          <div key={i} onClick={item.action} style={{display:'flex',alignItems:'center',gap:14,padding:'14px 14px',
+            background:C.card,border:`1px solid ${C.line}`,borderRadius:14,marginBottom:8,
+            cursor:'pointer',transition:'all .2s'}}
+          onMouseEnter={e=>e.currentTarget.style.borderColor=`${C.lime}44`}
+          onMouseLeave={e=>e.currentTarget.style.borderColor=C.line}>
+            <div style={{width:40,height:40,borderRadius:12,background:'rgba(220,232,122,.1)',
+              display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
+              <Icon n={item.icon} size={20} color={C.lime}/>
+            </div>
+            <div style={{flex:1}}>
+              <div style={{fontSize:14,fontWeight:500,color:C.fg}}>{item.label}</div>
+              <div style={{fontSize:11,fontFamily:'JetBrains Mono',color:C.mute,marginTop:2}}>{item.sub}</div>
+            </div>
+            <Icon n="chevron_right" size={20} color={C.mute}/>
+          </div>
+        ))}
+
+        <button style={{width:'100%',marginTop:8,padding:'14px',borderRadius:14,border:`1px solid rgba(248,113,113,.3)`,
+          background:'rgba(248,113,113,.06)',color:C.red,fontFamily:'Plus Jakarta Sans',fontWeight:600,fontSize:14,cursor:'pointer',
+          display:'flex',alignItems:'center',justifyContent:'center',gap:8}}>
+          <Icon n="logout" size={18} color={C.red}/>Disconnect Wallet
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────────────────
+   SCREEN 6: WALLET DETAIL
+   ───────────────────────────────────────────────────── */
+function WalletScreen({ goTo, C }) {
+  const [active, setActive] = useState('main');
+  const wallets = [
+    { id:'main', name:'Main Wallet', addr:'0x1a2b3c4d5e6f…9g0h', active:true, bal:'$9,847.20' },
+    { id:'trade', name:'Trading Wallet', addr:'0x3c4d5e6f7g8h…2i3j', active:false, bal:'$2,611.12' },
+  ];
+  const assets = [
+    { sym:'CANT', name:'Canton Coin', val:'8,234.56', usd:'$189.39', chg:'+2.4%', up:true },
+    { sym:'USDC', name:'USD Coin',    val:'2,156.00', usd:'$2,156.00', chg:'±0.01%', up:null },
+    { sym:'WETH', name:'Wrapd Ether', val:'12.45',    usd:'$38,523.00', chg:'+5.1%', up:true },
+    { sym:'WBTC', name:'Wrapd Bitcoin',val:'0.82',    usd:'$76,481.00', chg:'−1.2%', up:false },
+  ];
+  const nfts = [
+    { name:'Canton Genesis #001', col:'Genesis', rarity:'Legendary' },
+    { name:'Canton Verified #044', col:'Verified', rarity:'Rare' },
+    { name:'Bridge Pass #112', col:'Bridge', rarity:'Common' },
+  ];
+  const [tab, setTab] = useState('tokens');
+
+  return (
+    <div style={{background:C.bg,minHeight:'100%',paddingBottom:80}}>
+      {/* Header */}
+      <div style={{padding:'14px 18px 0',display:'flex',alignItems:'center',justifyContent:'space-between'}}>
+        <div style={{fontFamily:'Plus Jakarta Sans',fontWeight:700,fontSize:17,color:C.fg}}>Wallet</div>
+        <div style={{display:'flex',gap:8}}>
+          <button style={{width:36,height:36,borderRadius:11,background:C.card,border:`1px solid ${C.line}`,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer'}}>
+            <Icon n="add" size={20} color={C.lime}/>
+          </button>
+          <button style={{width:36,height:36,borderRadius:11,background:C.card,border:`1px solid ${C.line}`,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer'}}>
+            <Icon n="more_horiz" size={20} color={C.mute}/>
+          </button>
+        </div>
+      </div>
+
+      {/* Wallet selector cards */}
+      <div style={{display:'flex',gap:10,padding:'14px 14px 0',overflowX:'auto',paddingBottom:4}}>
+        {wallets.map(w=>(
+          <div key={w.id} onClick={()=>setActive(w.id)} style={{
+            flexShrink:0,width:200,padding:'14px 16px',
+            background: active===w.id ? `linear-gradient(145deg,${C.card2},${C.bg})` : C.card,
+            border:`1px solid ${active===w.id?'rgba(220,232,122,.35)':C.line}`,
+            borderRadius:16,cursor:'pointer',position:'relative',overflow:'hidden',transition:'all .25s'
+          }}>
+            {active===w.id && <div style={{position:'absolute',top:-20,right:-20,width:80,height:80,background:'radial-gradient(circle,rgba(220,232,122,.25),transparent 65%)',filter:'blur(12px)'}}/>}
+            <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:10,position:'relative'}}>
+              <span style={{fontSize:12,fontWeight:600,color:active===w.id?C.fg:C.mute}}>{w.name}</span>
+              {w.active && <Pill>Active</Pill>}
+            </div>
+            <div style={{fontFamily:'JetBrains Mono',fontSize:10,color:C.mute,marginBottom:8,position:'relative'}}>{w.addr}</div>
+            <div style={{fontFamily:'Plus Jakarta Sans',fontWeight:700,fontSize:18,color:active===w.id?C.fg:C.mute,position:'relative'}}>{w.bal}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Tabs */}
+      <div style={{display:'flex',gap:4,padding:'16px 14px 0'}}>
+        {['tokens','nfts','history'].map(t=>(
+          <button key={t} onClick={()=>setTab(t)} style={{
+            flex:1,padding:'9px 4px',borderRadius:11,border:'none',cursor:'pointer',
+            background:tab===t?'rgba(220,232,122,.12)':C.card,
+            color:tab===t?C.lime:C.mute,
+            fontFamily:'Plus Jakarta Sans',fontWeight:700,fontSize:12,letterSpacing:'.06em',textTransform:'uppercase',
+            border:`1px solid ${tab===t?'rgba(220,232,122,.3)':C.line}`,transition:'all .2s'
+          }}>{t}</button>
+        ))}
+      </div>
+
+      {/* Tab: Tokens */}
+      {tab==='tokens' && (
+        <div style={{padding:'12px 14px'}}>
+          {assets.map((a,i)=>(
+            <div key={a.sym} style={{display:'flex',alignItems:'center',gap:12,padding:'12px 14px',
+              background:C.card,border:`1px solid ${C.line}`,borderRadius:14,marginBottom:8,
+              cursor:'pointer',transition:'all .2s'}}
+              onMouseEnter={e=>e.currentTarget.style.borderColor='rgba(220,232,122,.25)'}
+              onMouseLeave={e=>e.currentTarget.style.borderColor=C.line}>
+              <TokenDot sym={a.sym} size={40}/>
+              <div style={{flex:1}}>
+                <div style={{fontFamily:'Plus Jakarta Sans',fontWeight:700,fontSize:14,color:C.fg}}>{a.sym}</div>
+                <div style={{fontSize:10,fontFamily:'JetBrains Mono',color:C.mute,marginTop:2}}>{a.name}</div>
+              </div>
+              <div style={{textAlign:'right'}}>
+                <div style={{fontFamily:'Plus Jakarta Sans',fontWeight:700,fontSize:14,color:C.fg}}>{a.val}</div>
+                <div style={{fontSize:11,fontFamily:'JetBrains Mono',marginTop:2,color:a.up===true?C.green:a.up===false?C.red:C.mute}}>{a.chg}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Tab: NFTs */}
+      {tab==='nfts' && (
+        <div style={{padding:'12px 14px'}}>
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10}}>
+            {nfts.map((n,i)=>(
+              <div key={i} style={{borderRadius:16,overflow:'hidden',background:C.card,border:`1px solid ${C.line}`,cursor:'pointer'}}>
+                <div style={{height:110,background:`linear-gradient(135deg,rgba(220,232,122,${.06+i*.04}),rgba(74,158,255,.08))`,
+                  display:'flex',alignItems:'center',justifyContent:'center',position:'relative',overflow:'hidden'}}>
+                  <div style={{position:'absolute',inset:0,backgroundImage:'radial-gradient(rgba(220,232,122,.18) 1px,transparent 1px)',backgroundSize:'14px 14px',opacity:.5}}/>
+                  <div style={{position:'relative',width:52,height:52,filter:'drop-shadow(0 0 12px rgba(220,232,122,.5))'}}>
+                    <svg width="52" height="52" viewBox="0 0 32 32">
+                      <circle cx="16" cy="16" r="15.5" fill="#1a1d23" stroke="#2e323c" strokeWidth="1"/>
+                      <g transform="translate(16 16)">
+                        <rect x="-9" y="-9" width="18" height="18" fill="none" stroke="#dce87a" strokeWidth="1.8" rx="4" transform="rotate(45)"/>
+                        <rect x="-1.75" y="-6.5" width="3.5" height="13" fill="#dce87a" rx="1.75"/>
+                      </g>
+                    </svg>
+                  </div>
+                </div>
+                <div style={{padding:'10px 10px'}}>
+                  <div style={{fontFamily:'Plus Jakarta Sans',fontWeight:700,fontSize:11,color:C.fg,marginBottom:2}}>{n.name}</div>
+                  <div style={{fontSize:9,fontFamily:'JetBrains Mono',color:C.mute}}>{n.col}</div>
+                  <div style={{marginTop:6,display:'inline-flex',alignItems:'center',padding:'2px 7px',borderRadius:9999,
+                    background:n.rarity==='Legendary'?'rgba(220,232,122,.15)':n.rarity==='Rare'?'rgba(74,158,255,.12)':'rgba(154,161,172,.1)',
+                    border:`1px solid ${n.rarity==='Legendary'?'rgba(220,232,122,.3)':n.rarity==='Rare'?'rgba(74,158,255,.25)':'rgba(154,161,172,.2)'}`,
+                    color:n.rarity==='Legendary'?C.lime:n.rarity==='Rare'?C.blue:C.mute,
+                    fontSize:8,fontWeight:700,fontFamily:'JetBrains Mono',letterSpacing:'.1em',textTransform:'uppercase'}}>
+                    {n.rarity}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Tab: History */}
+      {tab==='history' && (
+        <div style={{padding:'12px 14px'}}>
+          {[
+            { icon:'arrow_upward', name:'Sent CANT', sub:'To: 0x1a2b…3c4d', amt:'-125.00 CANT', usd:'-$2.88', color:C.red, when:'Today, 14:22' },
+            { icon:'arrow_downward', name:'Received CANT', sub:'From: 0x5e6f…7g8h', amt:'+500.00 CANT', usd:'+$11.50', color:C.green, when:'Today, 09:05' },
+            { icon:'swap_horiz', name:'Bridge Swap', sub:'USDT → CANT', amt:'-1,000 USDT', usd:'-$1,000', color:C.mute, when:'Yesterday' },
+            { icon:'workspace_premium', name:'Reward Claimed', sub:'Weekly bridge bonus', amt:'+250 pts', usd:'', color:C.lime, when:'2 days ago' },
+            { icon:'arrow_downward', name:'Received WETH', sub:'From: Bridge', amt:'+0.5 WETH', usd:'+$1,540', color:C.green, when:'3 days ago' },
+          ].map((tx,i)=>(
+            <div key={i} style={{display:'flex',alignItems:'center',gap:12,padding:'12px 14px',
+              background:C.card,border:`1px solid ${C.line}`,borderRadius:14,marginBottom:8}}>
+              <div style={{width:38,height:38,borderRadius:50,background:'rgba(220,232,122,.1)',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
+                <Icon n={tx.icon} size={18} color={C.lime}/>
+              </div>
+              <div style={{flex:1,minWidth:0}}>
+                <div style={{fontSize:13,fontWeight:500,color:C.fg}}>{tx.name}</div>
+                <div style={{fontSize:10,fontFamily:'JetBrains Mono',color:C.mute,marginTop:2}}>{tx.sub}</div>
+                <div style={{fontSize:9,color:C.mute,marginTop:2}}>{tx.when}</div>
+              </div>
+              <div style={{textAlign:'right',flexShrink:0}}>
+                <div style={{fontSize:12,fontWeight:700,fontFamily:'Plus Jakarta Sans',color:tx.color}}>{tx.amt}</div>
+                {tx.usd && <div style={{fontSize:10,fontFamily:'JetBrains Mono',color:C.mute,marginTop:2}}>{tx.usd}</div>}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────────────────
+   SCREEN 7: POINTS / REWARDS
+   ───────────────────────────────────────────────────── */
+function PointsScreen({ goTo, C }) {
+  const [pts] = useState(4280);
+  const [animPts, setAnimPts] = useState(0);
+  useEffect(() => {
+    const t0 = performance.now(), dur = 1600;
+    const fn = t => { const p = Math.min((t-t0)/dur,1), e = 1-Math.pow(1-p,3); setAnimPts(Math.round(e*pts)); if(p<1)requestAnimationFrame(fn); };
+    requestAnimationFrame(fn);
+  }, []);
+
+  const TIER_COLOR = { Bronze:'#cd7f32', Silver:'#9aa1ac', Gold:'#dce87a', Platinum:'#4a9eff' };
+  const tier = pts < 1000 ? 'Bronze' : pts < 3000 ? 'Silver' : pts < 8000 ? 'Gold' : 'Platinum';
+  const nextTier = tier==='Bronze'?'Silver':tier==='Silver'?'Gold':tier==='Gold'?'Platinum':null;
+  const nextPts = tier==='Bronze'?1000:tier==='Silver'?3000:tier==='Gold'?8000:null;
+  const progress = nextPts ? Math.min(pts/nextPts,1) : 1;
+
+  const tasks = [
+    { icon:'swap_horiz', title:'Bridge 5 Times', sub:'3/5 completed', pts:500, done:false, pct:.6 },
+    { icon:'send', title:'Send to 3 Wallets', sub:'1/3 completed', pts:300, done:false, pct:.33 },
+    { icon:'security', title:'Enable 2FA', sub:'Completed', pts:200, done:true, pct:1 },
+    { icon:'download', title:'First Receive', sub:'Completed', pts:100, done:true, pct:1 },
+  ];
+
+  const history = [
+    { desc:'Weekly Bridge Bonus', pts:'+250', when:'2 days ago' },
+    { desc:'2FA Enabled Reward', pts:'+200', when:'5 days ago' },
+    { desc:'First Swap Bonus', pts:'+150', when:'1 week ago' },
+    { desc:'Welcome Bonus', pts:'+500', when:'2 weeks ago' },
+  ];
+
+  return (
+    <div style={{background:C.bg,minHeight:'100%',paddingBottom:80}}>
+      {/* Header */}
+      <div style={{padding:'14px 18px 0',display:'flex',alignItems:'center',justifyContent:'space-between'}}>
+        <div style={{fontFamily:'Plus Jakarta Sans',fontWeight:700,fontSize:17,color:C.fg}}>Rewards</div>
+        <div style={{display:'flex',alignItems:'center',gap:6,padding:'4px 10px',borderRadius:9999,
+          background:'rgba(220,232,122,.08)',border:'1px solid rgba(220,232,122,.22)'}}>
+          <span style={{fontSize:14}}>⭐</span>
+          <span style={{fontFamily:'Plus Jakarta Sans',fontWeight:700,fontSize:12,color:C.lime}}>{pts.toLocaleString()} pts</span>
+        </div>
+      </div>
+
+      {/* Points hero card */}
+      <div style={{margin:'14px 14px 0',padding:'22px 20px',
+        background:`linear-gradient(145deg,rgba(42,46,56,.9),rgba(26,29,35,.95))`,
+        border:`1px solid rgba(220,232,122,.25)`,borderRadius:22,position:'relative',overflow:'hidden'}}>
+        <div style={{position:'absolute',top:-40,right:-40,width:180,height:180,
+          background:`radial-gradient(circle,${TIER_COLOR[tier]}44,transparent 60%)`,filter:'blur(28px)',pointerEvents:'none'}}/>
+        <div style={{position:'absolute',bottom:-20,left:-20,width:140,height:140,
+          background:'radial-gradient(circle,rgba(74,158,255,.15),transparent 60%)',filter:'blur(20px)',pointerEvents:'none'}}/>
+
+        <div style={{position:'relative'}}>
+          {/* tier badge */}
+          <div style={{display:'inline-flex',alignItems:'center',gap:6,padding:'4px 12px',borderRadius:9999,
+            background:`${TIER_COLOR[tier]}22`,border:`1px solid ${TIER_COLOR[tier]}55`,marginBottom:12}}>
+            <span style={{fontSize:14}}>🏆</span>
+            <span style={{fontFamily:'Plus Jakarta Sans',fontWeight:700,fontSize:12,color:TIER_COLOR[tier],letterSpacing:'.06em'}}>{tier.toUpperCase()} TIER</span>
+          </div>
+
+          {/* big number */}
+          <div style={{fontFamily:'Plus Jakarta Sans',fontWeight:800,fontSize:52,letterSpacing:'-.03em',
+            background:`linear-gradient(135deg,#f0f2f5,${TIER_COLOR[tier]})`,
+            WebkitBackgroundClip:'text',backgroundClip:'text',color:'transparent',lineHeight:1}}>
+            {animPts.toLocaleString()}
+          </div>
+          <div style={{fontFamily:'JetBrains Mono',fontSize:11,color:C.mute,marginTop:4,letterSpacing:'.1em',textTransform:'uppercase'}}>
+            Canton Points
+          </div>
+
+          {/* progress bar */}
+          {nextTier && (
+            <div style={{marginTop:16}}>
+              <div style={{display:'flex',justifyContent:'space-between',fontSize:10,fontFamily:'JetBrains Mono',color:C.mute,marginBottom:6}}>
+                <span>{tier}</span>
+                <span>{(nextPts - pts).toLocaleString()} pts to {nextTier}</span>
+              </div>
+              <div style={{height:6,background:'rgba(255,255,255,.08)',borderRadius:9999,overflow:'hidden'}}>
+                <div style={{height:'100%',borderRadius:9999,width:`${progress*100}%`,
+                  background:`linear-gradient(90deg,${TIER_COLOR[tier]},${TIER_COLOR[nextTier]})`,
+                  boxShadow:`0 0 10px ${TIER_COLOR[tier]}66`,transition:'width 1.5s cubic-bezier(.2,.8,.2,1)'}}/>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Tier perks */}
+      <div style={{display:'flex',gap:8,padding:'12px 14px 0',overflowX:'auto'}}>
+        {[['Bronze','<1K pts','Basic rewards'],['Silver','1K pts','2× swap bonus'],['Gold','3K pts','5× bridge bonus'],['Platinum','8K pts','VIP access']].map(([t,p,d])=>(
+          <div key={t} style={{flexShrink:0,width:120,padding:'12px',background:tier===t?`rgba(220,232,122,.08)`:C.card,
+            border:`1px solid ${tier===t?'rgba(220,232,122,.3)':C.line}`,borderRadius:14}}>
+            <div style={{fontSize:14,marginBottom:4}}>
+              {t==='Bronze'?'🥉':t==='Silver'?'🥈':t==='Gold'?'🥇':'💎'}
+            </div>
+            <div style={{fontFamily:'Plus Jakarta Sans',fontWeight:700,fontSize:12,color:tier===t?C.lime:C.fg}}>{t}</div>
+            <div style={{fontSize:9,fontFamily:'JetBrains Mono',color:C.mute,marginTop:2}}>{p}</div>
+            <div style={{fontSize:10,color:C.mute,marginTop:4,lineHeight:1.4}}>{d}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Active tasks */}
+      <div style={{padding:'16px 14px 0'}}>
+        <div style={{fontFamily:'Plus Jakarta Sans',fontWeight:700,fontSize:14,color:C.fg,marginBottom:10,display:'flex',alignItems:'center',gap:8}}>
+          Active Tasks
+          <span style={{fontSize:11,fontFamily:'JetBrains Mono',color:C.lime,padding:'2px 8px',background:'rgba(220,232,122,.1)',border:'1px solid rgba(220,232,122,.25)',borderRadius:9999}}>{tasks.filter(t=>!t.done).length} pending</span>
+        </div>
+        {tasks.map((task,i)=>(
+          <div key={i} style={{padding:'13px 14px',background:C.card,border:`1px solid ${task.done?'rgba(74,222,128,.2)':C.line}`,borderRadius:14,marginBottom:8}}>
+            <div style={{display:'flex',alignItems:'center',gap:12,marginBottom:task.done?0:10}}>
+              <div style={{width:36,height:36,borderRadius:11,
+                background:task.done?'rgba(74,222,128,.12)':'rgba(220,232,122,.1)',
+                display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
+                <Icon n={task.done?'check_circle':task.icon} size={20} color={task.done?C.green:C.lime}/>
+              </div>
+              <div style={{flex:1}}>
+                <div style={{fontSize:13,fontWeight:500,color:C.fg}}>{task.title}</div>
+                <div style={{fontSize:10,fontFamily:'JetBrains Mono',color:task.done?C.green:C.mute,marginTop:2}}>{task.sub}</div>
+              </div>
+              <div style={{textAlign:'right',flexShrink:0}}>
+                <div style={{fontFamily:'Plus Jakarta Sans',fontWeight:700,fontSize:13,color:task.done?C.green:C.lime}}>+{task.pts}</div>
+                <div style={{fontSize:9,fontFamily:'JetBrains Mono',color:C.mute}}>pts</div>
+              </div>
+            </div>
+            {!task.done && (
+              <div>
+                <div style={{display:'flex',justifyContent:'space-between',fontSize:9,fontFamily:'JetBrains Mono',color:C.mute,marginBottom:4}}>
+                  <span>Progress</span><span>{Math.round(task.pct*100)}%</span>
+                </div>
+                <div style={{height:4,background:'rgba(255,255,255,.08)',borderRadius:9999,overflow:'hidden'}}>
+                  <div style={{height:'100%',borderRadius:9999,width:`${task.pct*100}%`,background:`linear-gradient(90deg,${C.lime},#c8d96a)`}}/>
+                </div>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+
+      {/* Rewards history */}
+      <div style={{padding:'8px 14px 0'}}>
+        <div style={{fontFamily:'Plus Jakarta Sans',fontWeight:700,fontSize:14,color:C.fg,marginBottom:10}}>History</div>
+        {history.map((h,i)=>(
+          <div key={i} style={{display:'flex',alignItems:'center',gap:12,padding:'11px 14px',
+            background:C.card,border:`1px solid ${C.line}`,borderRadius:12,marginBottom:8}}>
+            <div style={{width:32,height:32,borderRadius:10,background:'rgba(220,232,122,.1)',display:'flex',alignItems:'center',justifyContent:'center'}}>
+              <span style={{fontSize:16}}>⭐</span>
+            </div>
+            <div style={{flex:1}}>
+              <div style={{fontSize:12,fontWeight:500,color:C.fg}}>{h.desc}</div>
+              <div style={{fontSize:9,fontFamily:'JetBrains Mono',color:C.mute,marginTop:2}}>{h.when}</div>
+            </div>
+            <div style={{fontFamily:'Plus Jakarta Sans',fontWeight:700,fontSize:13,color:C.lime}}>{h.pts}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────────────────
+   THEME SYSTEM — dark / light / neon
+   ───────────────────────────────────────────────────── */
+const THEMES = {
+  dark: {
+    bg:'#1a1d23', card:'#232730', card2:'#2a2e38', line:'#2e323c',
+    mute:'#9aa1ac', fg:'#e6e8ec', lime:'#dce87a', ink:'#0a0b0f',
+    green:'#4ade80', red:'#f87171', blue:'#4a9eff',
+    shell:'#13161b', accent:'rgba(220,232,122,.7)',
+    navBg:'rgba(26,29,35,.95)', label:'Dark',
+  },
+  light: {
+    bg:'#f0f1f4', card:'#ffffff', card2:'#e8eaf0', line:'#dde0e6',
+    mute:'#6b7280', fg:'#1a1d23', lime:'#8fa818', ink:'#ffffff',
+    green:'#16a34a', red:'#dc2626', blue:'#2563eb',
+    shell:'#e0e2e8', accent:'rgba(143,168,24,.7)',
+    navBg:'rgba(240,241,244,.97)', label:'Light',
+  },
+  neon: {
+    bg:'#05050a', card:'#0d0d18', card2:'#12121f', line:'#1e1e35',
+    mute:'#7878aa', fg:'#e0e0ff', lime:'#00ffcc',
+    ink:'#05050a', green:'#00ff88', red:'#ff3366', blue:'#4488ff',
+    shell:'#030308', accent:'rgba(0,255,204,.8)',
+    navBg:'rgba(5,5,10,.97)', label:'Neon',
+  },
+};
+
+/* ─────────────────────────────────────────────────────
+   SCREEN: GUARDIAN (Security Alerts)
+   ───────────────────────────────────────────────────── */
+function GuardianScreen({ goTo, C }) {
+  const [armed, setArmed] = useState(true);
+  const [alerts, setAlerts] = useState([
+    { id:1, type:'danger',  icon:'warning',         title:'Suspicious Transaction',    sub:'0xDEAD…c0de attempted a 12,000 CANT transfer', time:'2 min ago',  read:false },
+    { id:2, type:'warn',    icon:'link_off',         title:'Unknown dApp Connected',    sub:'bridge.unknownfi.com requested wallet access', time:'14 min ago', read:false },
+    { id:3, type:'info',    icon:'lock_person',      title:'New Sign-in Detected',      sub:'Chrome · Istanbul, TR · IP 185.x.x.x',        time:'1 hour ago', read:true  },
+    { id:4, type:'success', icon:'verified_user',    title:'2FA Verification OK',       sub:'Biometric login confirmed on this device',    time:'3 hours ago',read:true  },
+    { id:5, type:'danger',  icon:'sync_problem',     title:'Approval Spike Detected',   sub:'5 token approvals in 30 seconds — paused',   time:'Yesterday',  read:true  },
+  ]);
+  const [dismissed, setDismissed] = useState([]);
+
+  const dismiss = (id) => setDismissed(d=>[...d,id]);
+  const markRead = (id) => setAlerts(a=>a.map(x=>x.id===id?{...x,read:true}:x));
+
+  const TYPE = {
+    danger:  { bg:`rgba(255,51,102,.12)`,  bd:`rgba(255,51,102,.3)`,  fg:'#ff3366' },
+    warn:    { bg:`rgba(245,158,11,.10)`,  bd:`rgba(245,158,11,.3)`,  fg:'#f59e0b' },
+    info:    { bg:`rgba(74,158,255,.10)`,  bd:`rgba(74,158,255,.3)`,  fg:C.blue   },
+    success: { bg:`rgba(74,222,128,.10)`,  bd:`rgba(74,222,128,.3)`,  fg:C.green  },
+  };
+
+  const unread = alerts.filter(a=>!a.read&&!dismissed.includes(a.id)).length;
+
+  return (
+    <div style={{background:C.bg,minHeight:'100%',paddingBottom:80}}>
+      {/* Header */}
+      <div style={{padding:'14px 18px',display:'flex',alignItems:'center',justifyContent:'space-between',
+        borderBottom:`1px solid ${C.line}`}}>
+        <div style={{display:'flex',alignItems:'center',gap:10}}>
+          <button onClick={()=>goTo('home')} style={{width:34,height:34,borderRadius:10,background:C.card,border:`1px solid ${C.line}`,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer'}}>
+            <Icon n="arrow_back" size={18} color={C.mute}/>
+          </button>
+          <div>
+            <div style={{fontFamily:'Plus Jakarta Sans',fontWeight:700,fontSize:16,color:C.fg}}>Guardian</div>
+            <div style={{fontSize:10,fontFamily:'JetBrains Mono',color:C.mute}}>Real-time wallet protection</div>
+          </div>
+        </div>
+        {unread > 0 && (
+          <div style={{width:26,height:26,borderRadius:'50%',background:'#ff3366',display:'flex',alignItems:'center',justifyContent:'center',
+            fontFamily:'Plus Jakarta Sans',fontWeight:800,fontSize:12,color:'#fff',
+            boxShadow:'0 0 12px rgba(255,51,102,.5)',animation:'guardPulse 1.5s ease-in-out infinite'}}>
+            {unread}
+          </div>
+        )}
+      </div>
+
+      {/* Armed status */}
+      <div style={{margin:'14px 14px 0',padding:'16px 18px',
+        background: armed ? `linear-gradient(145deg,${C.card2},${C.bg})` : C.card,
+        border:`1px solid ${armed?'rgba(74,222,128,.35)':C.line}`,borderRadius:18,
+        display:'flex',alignItems:'center',gap:14,position:'relative',overflow:'hidden'}}>
+        {armed && <div style={{position:'absolute',top:-30,right:-30,width:120,height:120,
+          background:'radial-gradient(circle,rgba(74,222,128,.2),transparent 65%)',filter:'blur(20px)'}}/>}
+        <div style={{width:52,height:52,borderRadius:16,
+          background:armed?'rgba(74,222,128,.15)':'rgba(154,161,172,.1)',
+          display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,
+          border:`1px solid ${armed?'rgba(74,222,128,.35)':C.line}`}}>
+          <Icon n={armed?'shield':'shield_with_heart'} size={28} color={armed?C.green:C.mute}/>
+        </div>
+        <div style={{flex:1,position:'relative'}}>
+          <div style={{fontFamily:'Plus Jakarta Sans',fontWeight:700,fontSize:15,color:C.fg,marginBottom:3}}>
+            {armed ? 'Guardian Active' : 'Guardian Disabled'}
+          </div>
+          <div style={{fontSize:11,fontFamily:'JetBrains Mono',color:armed?C.green:C.mute}}>
+            {armed ? 'Monitoring all activity · Canton network' : 'Enable to protect your wallet'}
+          </div>
+        </div>
+        {/* Toggle */}
+        <div onClick={()=>setArmed(a=>!a)} style={{
+          width:50,height:28,borderRadius:14,cursor:'pointer',position:'relative',flexShrink:0,
+          background:armed?C.green:'rgba(154,161,172,.2)',
+          transition:'background .3s'
+        }}>
+          <div style={{
+            position:'absolute',top:3,width:22,height:22,borderRadius:'50%',background:'#fff',
+            transition:'left .3s cubic-bezier(.2,.8,.2,1)',
+            left: armed ? 25 : 3,
+            boxShadow:'0 2px 6px rgba(0,0,0,.3)'
+          }}/>
+        </div>
+      </div>
+
+      {/* Live monitor stats */}
+      <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:8,padding:'10px 14px 0'}}>
+        {[
+          {label:'Txs Blocked', val:'3', icon:'block', color:'#ff3366'},
+          {label:'Scans Today', val:'1,284', icon:'radar', color:C.lime},
+          {label:'Uptime', val:'99.9%', icon:'timer', color:C.green},
+        ].map((s,i)=>(
+          <div key={i} style={{padding:'12px 10px',background:C.card,border:`1px solid ${C.line}`,borderRadius:14,textAlign:'center'}}>
+            <Icon n={s.icon} size={20} color={s.color}/>
+            <div style={{fontFamily:'Plus Jakarta Sans',fontWeight:800,fontSize:16,color:C.fg,marginTop:4}}>{s.val}</div>
+            <div style={{fontSize:9,fontFamily:'JetBrains Mono',color:C.mute,marginTop:2,letterSpacing:'.06em'}}>{s.label}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Alert feed */}
+      <div style={{padding:'14px 14px 0'}}>
+        <div style={{fontFamily:'Plus Jakarta Sans',fontWeight:700,fontSize:14,color:C.fg,marginBottom:10,display:'flex',alignItems:'center',gap:8}}>
+          Security Feed
+          {unread>0 && <span style={{fontSize:10,fontFamily:'JetBrains Mono',color:'#ff3366',padding:'2px 7px',background:'rgba(255,51,102,.12)',border:'1px solid rgba(255,51,102,.3)',borderRadius:9999}}>{unread} unread</span>}
+        </div>
+        {alerts.filter(a=>!dismissed.includes(a.id)).map(alert=>{
+          const t = TYPE[alert.type];
+          return (
+            <div key={alert.id} onClick={()=>markRead(alert.id)} style={{
+              padding:'13px 14px',marginBottom:8,
+              background: alert.read ? C.card : t.bg,
+              border:`1px solid ${alert.read?C.line:t.bd}`,
+              borderRadius:14,cursor:'pointer',transition:'all .25s',position:'relative'
+            }}>
+              {!alert.read && <div style={{position:'absolute',top:12,right:12,width:7,height:7,borderRadius:'50%',background:t.fg,boxShadow:`0 0 8px ${t.fg}`}}/>}
+              <div style={{display:'flex',alignItems:'flex-start',gap:12}}>
+                <div style={{width:36,height:36,borderRadius:11,background:alert.read?`rgba(154,161,172,.1)`:t.bg,
+                  display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,border:`1px solid ${alert.read?C.line:t.bd}`}}>
+                  <Icon n={alert.icon} size={18} color={alert.read?C.mute:t.fg}/>
+                </div>
+                <div style={{flex:1,minWidth:0}}>
+                  <div style={{fontSize:13,fontWeight:alert.read?400:600,color:C.fg,marginBottom:3}}>{alert.title}</div>
+                  <div style={{fontSize:10,fontFamily:'JetBrains Mono',color:C.mute,lineHeight:1.5}}>{alert.sub}</div>
+                  <div style={{fontSize:9,color:C.mute,marginTop:4}}>{alert.time}</div>
+                </div>
+              </div>
+              {!alert.read && alert.type==='danger' && (
+                <div style={{display:'flex',gap:6,marginTop:10}}>
+                  <button onClick={e=>{e.stopPropagation();dismiss(alert.id);}} style={{flex:1,padding:'8px',borderRadius:9,border:'none',cursor:'pointer',background:'rgba(255,51,102,.15)',color:'#ff3366',fontFamily:'Plus Jakarta Sans',fontWeight:700,fontSize:11}}>Block</button>
+                  <button onClick={e=>{e.stopPropagation();markRead(alert.id);}} style={{flex:1,padding:'8px',borderRadius:9,border:`1px solid ${C.line}`,cursor:'pointer',background:'transparent',color:C.mute,fontFamily:'Plus Jakarta Sans',fontWeight:600,fontSize:11}}>Ignore</button>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      <style>{`@keyframes guardPulse{0%,100%{box-shadow:0 0 12px rgba(255,51,102,.5)}50%{box-shadow:0 0 24px rgba(255,51,102,.8)}}`}</style>
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────────────────
+   SCREEN: CLICKER GAME
+   ───────────────────────────────────────────────────── */
+function GameScreen({ goTo, C }) {
+  const [coins, setCoins] = useState(() => parseInt(localStorage.getItem('jutis.game.coins')||'0'));
+  const [total, setTotal] = useState(() => parseInt(localStorage.getItem('jutis.game.total')||'0'));
+  const [energy, setEnergy] = useState(100);
+  const [level, setLevel] = useState(() => parseInt(localStorage.getItem('jutis.game.level')||'1'));
+  const [clicks, setClicks] = useState([]);
+  const [boost, setBoost] = useState(false);
+  const clickRef = useRef(0);
+
+  const perClick = level * (boost ? 3 : 1);
+  const maxEnergy = 100;
+
+  // Energy regen
+  useEffect(() => {
+    const id = setInterval(() => setEnergy(e => Math.min(e+2, maxEnergy)), 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  // Save
+  useEffect(() => {
+    localStorage.setItem('jutis.game.coins', coins);
+    localStorage.setItem('jutis.game.total', total);
+    localStorage.setItem('jutis.game.level', level);
+  }, [coins, total, level]);
+
+  const handleTap = (e) => {
+    if (energy <= 0) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = (e.touches?.[0]?.clientX ?? e.clientX) - rect.left;
+    const y = (e.touches?.[0]?.clientY ?? e.clientY) - rect.top;
+    const id = ++clickRef.current;
+    setClicks(c=>[...c,{id,x,y,val:perClick}]);
+    setTimeout(()=>setClicks(c=>c.filter(cc=>cc.id!==id)),800);
+    setEnergy(e=>Math.max(e-5,0));
+    setCoins(c=>{
+      const nc=c+perClick;
+      if(nc>=level*500) { setLevel(l=>l+1); }
+      return nc;
+    });
+    setTotal(t=>t+perClick);
+  };
+
+  const upgrades = [
+    { name:'Speed Boost', cost:100, icon:'bolt', desc:'3× for 10s' },
+    { name:'Auto Tap', cost:500, icon:'touch_app', desc:'+1 CANT/sec' },
+    { name:'Power Core', cost:1000, icon:'energy_savings_leaf', desc:'Level ×2' },
+  ];
+
+  const LEVEL_NAMES = ['Newcomer','Trader','Validator','Node','Delegate','Whale','Legend','Canton God'];
+  const levelName = LEVEL_NAMES[Math.min(level-1, LEVEL_NAMES.length-1)];
+
+  return (
+    <div style={{background:C.bg,minHeight:'100%',paddingBottom:80,overflow:'hidden'}}>
+      {/* Header */}
+      <div style={{padding:'12px 16px',display:'flex',alignItems:'center',justifyContent:'space-between',borderBottom:`1px solid ${C.line}`}}>
+        <button onClick={()=>goTo('home')} style={{width:34,height:34,borderRadius:10,background:C.card,border:`1px solid ${C.line}`,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer'}}>
+          <Icon n="arrow_back" size={18} color={C.mute}/>
+        </button>
+        <div style={{textAlign:'center'}}>
+          <div style={{fontFamily:'Plus Jakarta Sans',fontWeight:800,fontSize:15,color:C.lime}}>CANT Clicker</div>
+          <div style={{fontSize:9,fontFamily:'JetBrains Mono',color:C.mute,letterSpacing:'.1em'}}>TAP TO EARN · LVL {level} · {levelName}</div>
+        </div>
+        <div style={{textAlign:'right'}}>
+          <div style={{fontFamily:'Plus Jakarta Sans',fontWeight:800,fontSize:14,color:C.lime}}>{coins.toLocaleString()}</div>
+          <div style={{fontSize:9,fontFamily:'JetBrains Mono',color:C.mute}}>CANT</div>
+        </div>
+      </div>
+
+      {/* Stats bar */}
+      <div style={{display:'flex',justifyContent:'space-around',padding:'10px 14px',background:C.card,borderBottom:`1px solid ${C.line}`}}>
+        {[
+          {label:'Per Tap', val:`+${perClick}`},
+          {label:'Total', val:total.toLocaleString()},
+          {label:'Level', val:`${level}/8`},
+        ].map((s,i)=>(
+          <div key={i} style={{textAlign:'center'}}>
+            <div style={{fontFamily:'Plus Jakarta Sans',fontWeight:700,fontSize:14,color:C.fg}}>{s.val}</div>
+            <div style={{fontSize:9,fontFamily:'JetBrains Mono',color:C.mute,letterSpacing:'.08em',textTransform:'uppercase'}}>{s.label}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* MAIN TAP AREA */}
+      <div style={{position:'relative',display:'flex',flexDirection:'column',alignItems:'center',padding:'20px 14px 10px'}}>
+        {/* Energy bar */}
+        <div style={{width:'100%',marginBottom:16}}>
+          <div style={{display:'flex',justifyContent:'space-between',fontSize:10,fontFamily:'JetBrains Mono',color:C.mute,marginBottom:5}}>
+            <span>⚡ Energy</span><span>{energy}/{maxEnergy}</span>
+          </div>
+          <div style={{height:8,background:'rgba(255,255,255,.08)',borderRadius:9999,overflow:'hidden'}}>
+            <div style={{height:'100%',borderRadius:9999,
+              width:`${(energy/maxEnergy)*100}%`,
+              background:energy>50?`linear-gradient(90deg,${C.lime},#c8d96a)`:energy>20?'linear-gradient(90deg,#f59e0b,#fbbf24)':'linear-gradient(90deg,#ff3366,#f87171)',
+              transition:'width .3s,background .5s'}}/>
+          </div>
+        </div>
+
+        {/* Level XP bar */}
+        <div style={{width:'100%',marginBottom:20}}>
+          <div style={{display:'flex',justifyContent:'space-between',fontSize:10,fontFamily:'JetBrains Mono',color:C.mute,marginBottom:5}}>
+            <span>XP to {LEVEL_NAMES[Math.min(level, LEVEL_NAMES.length-1)]||'MAX'}</span>
+            <span>{coins}/{level*500}</span>
+          </div>
+          <div style={{height:6,background:'rgba(255,255,255,.08)',borderRadius:9999,overflow:'hidden'}}>
+            <div style={{height:'100%',borderRadius:9999,background:`linear-gradient(90deg,#4a9eff,#a78bfa)`,
+              width:`${Math.min((coins/(level*500))*100,100)}%`,transition:'width .3s'}}/>
+          </div>
+        </div>
+
+        {/* The coin — tap target */}
+        <div
+          onClick={handleTap}
+          onTouchStart={handleTap}
+          style={{
+            position:'relative',width:180,height:180,cursor:'pointer',userSelect:'none',WebkitUserSelect:'none',
+            display:'flex',alignItems:'center',justifyContent:'center',
+          }}>
+          {/* Outer ring pulse */}
+          <div style={{position:'absolute',inset:-16,borderRadius:'50%',
+            border:`2px solid ${C.lime}`,opacity:.2,animation:'coinRing 2s ease-in-out infinite'}}/>
+          <div style={{position:'absolute',inset:-8,borderRadius:'50%',
+            border:`1.5px solid ${C.lime}`,opacity:.35,animation:'coinRing 2s ease-in-out infinite .4s'}}/>
+
+          {/* Coin body */}
+          <div style={{
+            width:160,height:160,borderRadius:'50%',
+            background:`radial-gradient(circle at 35% 35%,${C.lime},#c8d96a 50%,#a8b850)`,
+            boxShadow:`0 0 40px ${C.lime}66, 0 8px 32px rgba(0,0,0,.5), inset 0 -4px 12px rgba(0,0,0,.3), inset 0 4px 12px rgba(255,255,255,.2)`,
+            display:'flex',alignItems:'center',justifyContent:'center',
+            transition:'transform .08s',
+            position:'relative',overflow:'hidden',
+          }}>
+            {/* coin shine */}
+            <div style={{position:'absolute',top:0,left:0,right:0,height:'50%',background:'linear-gradient(180deg,rgba(255,255,255,.3),transparent)',borderRadius:'80px 80px 0 0'}}/>
+            {/* Jutis mark on coin */}
+            <svg width="80" height="80" viewBox="0 0 32 32" style={{position:'relative',filter:'drop-shadow(0 2px 4px rgba(0,0,0,.3))'}}>
+              <g transform="translate(16 16)">
+                <rect x="-11" y="-11" width="22" height="22" fill="none" stroke="#1a1d23" strokeWidth="2.2" strokeOpacity=".6" rx="5" transform="rotate(45)"/>
+                <rect x="-11" y="-11" width="22" height="22" fill="none" stroke="#1a1d23" strokeWidth="1" strokeOpacity=".3" rx="5" transform="rotate(12)"/>
+                <rect x="-2" y="-8" width="4" height="16" fill="#1a1d23" fillOpacity=".7" rx="2"/>
+              </g>
+            </svg>
+          </div>
+
+          {/* Tap ripples / +CANT floaters */}
+          {clicks.map(c=>(
+            <div key={c.id} style={{
+              position:'absolute',left:c.x,top:c.y,
+              fontFamily:'Plus Jakarta Sans',fontWeight:800,fontSize:18,
+              color:C.lime,pointerEvents:'none',
+              textShadow:`0 0 12px ${C.lime}`,
+              animation:'floatUp .8s ease-out forwards',
+              whiteSpace:'nowrap',zIndex:10,
+            }}>+{c.val}</div>
+          ))}
+        </div>
+
+        <div style={{marginTop:12,fontSize:12,fontFamily:'JetBrains Mono',color:C.mute,letterSpacing:'.12em',textTransform:'uppercase'}}>
+          {energy<=0 ? '⚡ Recharging...' : 'TAP TO EARN CANT'}
+        </div>
+      </div>
+
+      {/* Upgrades */}
+      <div style={{padding:'0 14px'}}>
+        <div style={{fontFamily:'Plus Jakarta Sans',fontWeight:700,fontSize:14,color:C.fg,marginBottom:10}}>Upgrades</div>
+        <div style={{display:'flex',gap:8}}>
+          {upgrades.map((u,i)=>{
+            const canBuy = coins >= u.cost;
+            return (
+              <button key={i} onClick={()=>{ if(canBuy){ setCoins(c=>c-u.cost); if(i===0){setBoost(true);setTimeout(()=>setBoost(false),10000);} if(i===2){setLevel(l=>Math.min(l+1,8));} } }}
+                style={{
+                  flex:1,padding:'12px 8px',borderRadius:14,border:`1px solid ${canBuy?C.lime:C.line}`,cursor:canBuy?'pointer':'default',
+                  background:canBuy?'rgba(220,232,122,.08)':C.card,
+                  transition:'all .2s',display:'flex',flexDirection:'column',alignItems:'center',gap:5
+                }}>
+                <Icon n={u.icon} size={22} color={canBuy?C.lime:C.mute}/>
+                <div style={{fontSize:10,fontWeight:700,fontFamily:'Plus Jakarta Sans',color:canBuy?C.fg:C.mute}}>{u.name}</div>
+                <div style={{fontSize:9,fontFamily:'JetBrains Mono',color:C.mute}}>{u.desc}</div>
+                <div style={{fontSize:11,fontWeight:800,fontFamily:'Plus Jakarta Sans',color:canBuy?C.lime:C.mute,marginTop:2}}>{u.cost.toLocaleString()} C</div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <style>{`
+        @keyframes floatUp{0%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-120%)}}
+        @keyframes coinRing{0%,100%{transform:scale(1);opacity:.2}50%{transform:scale(1.05);opacity:.4}}
+      `}</style>
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────────────────
+   BOTTOM NAV
+   ───────────────────────────────────────────────────── */
+function BottomNav({ active, goTo, C }) {
+  const tabs = [
+    { id:'home',     icon:'home',                   label:'Home' },
+    { id:'wallet',   icon:'account_balance_wallet',  label:'Wallet' },
+    { id:'game',     icon:'sports_esports',           label:'Game' },
+    { id:'guardian', icon:'shield',                   label:'Guard' },
+    { id:'settings', icon:'settings',                 label:'More' },
+  ];
+  return (
+    <div style={{position:'absolute',bottom:0,left:0,right:0,
+      background:C.navBg,borderTop:`1px solid ${C.line}`,
+      backdropFilter:'blur(12px)',
+      display:'flex',alignItems:'center',justifyContent:'space-around',
+      padding:'10px 6px 6px',zIndex:20}}>
+      {tabs.map(t=>(
+        <button key={t.id} onClick={()=>goTo(t.id)} style={{
+          flex:1,display:'flex',flexDirection:'column',alignItems:'center',gap:4,
+          background:'transparent',border:'none',cursor:'pointer',
+          transition:'all .2s',padding:'4px 2px'
+        }}>
+          <div style={{width:36,height:28,borderRadius:18,
+            background:active===t.id?`${C.lime}22`:'transparent',
+            display:'flex',alignItems:'center',justifyContent:'center',transition:'all .25s'}}>
+            <Icon n={t.icon} size={20} color={active===t.id?C.lime:C.mute}/>
+          </div>
+          <span style={{fontSize:9,fontFamily:'Plus Jakarta Sans',fontWeight:active===t.id?700:500,
+            color:active===t.id?C.lime:C.mute,letterSpacing:'.04em',textTransform:'uppercase'}}>{t.label}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────────────────
+   APP ROOT — screen router + page transition
+   ───────────────────────────────────────────────────── */
+function App() {
+  const [screen, setScreen] = useState(() => localStorage.getItem('jutis.mob.screen') || 'home');
+  const [prev, setPrev] = useState(null);
+  const [dir, setDir] = useState(1);
+  const [themeName, setThemeName] = useState(() => localStorage.getItem('jutis.mob.theme')||'dark');
+  const C = THEMES[themeName] || THEMES.dark;
+  const setTheme = (t) => { setThemeName(t); localStorage.setItem('jutis.mob.theme',t); };
+
+  const goTo = (next) => {
+    const order = ['home','wallet','bridge','points','game','guardian','send','receive','settings'];
+    const d = order.indexOf(next) >= order.indexOf(screen) ? 1 : -1;
+    setDir(d); setPrev(screen); setScreen(next);
+    localStorage.setItem('jutis.mob.screen', next);
+  };
+
+  const screens = {
+    home: HomeScreen,
+    wallet: WalletScreen,
+    bridge: BridgeScreen,
+    points: PointsScreen,
+    game: GameScreen,
+    guardian: GuardianScreen,
+    send: SendScreen,
+    receive: ReceiveScreen,
+    settings: SettingsScreen,
+  };
+  const Screen = screens[screen] || HomeScreen;
+
+  return (
+    <div className="page-shell" style={{paddingTop:72,background:C.shell}}>
+      <AndroidDevice dark width={390} height={820}>
+        <div style={{position:'relative',height:'100%',overflow:'hidden',background:C.bg}}>
+          <div style={{position:'absolute',inset:0,animation:`screenIn .3s cubic-bezier(.2,.8,.2,1) both`}}>
+            <Screen goTo={goTo} C={C} setTheme={setTheme} themeName={themeName}/>
+          </div>
+          <BottomNav active={screen} goTo={goTo} C={C}/>
+        </div>
+      </AndroidDevice>
+      {/* Theme picker outside device */}
+      <div style={{marginTop:20,display:'flex',gap:8,alignItems:'center'}}>
+        {Object.entries(THEMES).map(([k,t])=>(
+          <button key={k} onClick={()=>setTheme(k)} style={{
+            padding:'7px 16px',borderRadius:9999,border:`1px solid ${themeName===k?t.lime:'rgba(255,255,255,.1)'}`,
+            background:themeName===k?`${t.lime}18`:'transparent',
+            color:themeName===k?t.lime:'rgba(255,255,255,.4)',
+            fontFamily:'Plus Jakarta Sans',fontWeight:700,fontSize:11,cursor:'pointer',
+            letterSpacing:'.08em',transition:'all .25s'
+          }}>{t.label}</button>
+        ))}
+      </div>
+      <style>{`
+        @keyframes screenIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+      `}</style>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body></html>
