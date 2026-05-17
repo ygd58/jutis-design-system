@@ -1439,10 +1439,46 @@ function GameScreen({ goTo, C }) {
   const [level, setLevel] = useState(() => parseInt(localStorage.getItem('jutis.game.level')||'1'));
   const [clicks, setClicks] = useState([]);
   const [boost, setBoost] = useState(false);
+  const [username, setUsername] = useState(() => localStorage.getItem('jutis.username') || '');
+  const [showUsernameModal, setShowUsernameModal] = useState(false);
+  const [usernameInput, setUsernameInput] = useState('');
+  const [syncStatus, setSyncStatus] = useState('');
   const clickRef = useRef(0);
+  const pendingClicks = useRef(0);
+  const syncTimer = useRef(null);
+
+  const SUPABASE_URL = 'https://axvryksugnkucryfyjno.supabase.co';
+  const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF4dnJ5a3N1Z25rdWNyeWZ5am5vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg5NDI5MDksImV4cCI6MjA5NDUxODkwOX0.rwGFRHNsjtF5jB_46_3fcfBMawhKlLkHZ5aaJKlMd44';
 
   const perClick = level * (boost ? 3 : 1);
   const maxEnergy = 100;
+
+  // Sync clicks to Supabase (batched every 2 seconds)
+  const syncToSupabase = React.useCallback(async (clickCount) => {
+    if (!username || clickCount === 0) return;
+    try {
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/click-sync`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${SUPABASE_KEY}`
+        },
+        body: JSON.stringify({ username, clicks: clickCount, source: 'android' })
+      });
+      if (!res.ok) {
+        // Fallback: use the Next.js API
+        await fetch('https://jutis-click-admin-app.vercel.app/api/click', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username })
+        });
+      }
+      setSyncStatus('✓ synced');
+      setTimeout(() => setSyncStatus(''), 2000);
+    } catch(e) {
+      setSyncStatus('offline');
+    }
+  }, [username]);
 
   // Energy regen
   useEffect(() => {
@@ -1450,15 +1486,30 @@ function GameScreen({ goTo, C }) {
     return () => clearInterval(id);
   }, []);
 
-  // Save
+  // Save locally
   useEffect(() => {
     localStorage.setItem('jutis.game.coins', coins);
     localStorage.setItem('jutis.game.total', total);
     localStorage.setItem('jutis.game.level', level);
   }, [coins, total, level]);
 
+  // Check username on mount
+  useEffect(() => {
+    const stored = localStorage.getItem('jutis.username');
+    if (!stored) setShowUsernameModal(true);
+  }, []);
+
+  const saveUsername = () => {
+    if (!usernameInput.trim()) return;
+    const u = usernameInput.trim();
+    localStorage.setItem('jutis.username', u);
+    setUsername(u);
+    setShowUsernameModal(false);
+  };
+
   const handleTap = (e) => {
     if (energy <= 0) return;
+    if (!username) { setShowUsernameModal(true); return; }
     const rect = e.currentTarget.getBoundingClientRect();
     const x = (e.touches?.[0]?.clientX ?? e.clientX) - rect.left;
     const y = (e.touches?.[0]?.clientY ?? e.clientY) - rect.top;
@@ -1472,6 +1523,15 @@ function GameScreen({ goTo, C }) {
       return nc;
     });
     setTotal(t=>t+perClick);
+
+    // Batch sync — accumulate clicks, send every 3s
+    pendingClicks.current += perClick;
+    if (syncTimer.current) clearTimeout(syncTimer.current);
+    syncTimer.current = setTimeout(() => {
+      const toSync = pendingClicks.current;
+      pendingClicks.current = 0;
+      syncToSupabase(toSync);
+    }, 3000);
   };
 
   const upgrades = [
@@ -1485,6 +1545,31 @@ function GameScreen({ goTo, C }) {
 
   return (
     <div style={{background:C.bg,minHeight:'100%',paddingBottom:80,overflow:'hidden'}}>
+
+      {/* Username Modal */}
+      {showUsernameModal && (
+        <div style={{position:'fixed',inset:0,background:'rgba(0,0,0,.85)',zIndex:999,display:'flex',alignItems:'center',justifyContent:'center',padding:24}}>
+          <div style={{background:'#0f1117',border:'1px solid #dce87a',borderRadius:20,padding:28,width:'100%',maxWidth:320,display:'flex',flexDirection:'column',gap:16}}>
+            <div style={{textAlign:'center'}}>
+              <div style={{fontSize:22,fontWeight:800,fontFamily:'Plus Jakarta Sans',color:'#dce87a',marginBottom:4}}>JUTIS CLICK</div>
+              <div style={{fontSize:12,fontFamily:'JetBrains Mono',color:'#64748b',letterSpacing:'.1em'}}>ENTER YOUR USERNAME</div>
+            </div>
+            <input
+              type="text"
+              value={usernameInput}
+              onChange={e=>setUsernameInput(e.target.value)}
+              onKeyDown={e=>e.key==='Enter'&&saveUsername()}
+              placeholder="your_username"
+              maxLength={30}
+              style={{padding:'12px 16px',background:'#030407',border:'1px solid #1f2937',borderRadius:12,color:'white',fontSize:16,textAlign:'center',fontFamily:'Plus Jakarta Sans',outline:'none'}}
+            />
+            <button onClick={saveUsername} style={{padding:'14px',background:'#dce87a',color:'#030407',fontWeight:800,fontSize:14,fontFamily:'Plus Jakarta Sans',border:'none',borderRadius:12,cursor:'pointer',letterSpacing:'.05em'}}>
+              START PLAYING
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Header */}
       <div style={{padding:'12px 16px',display:'flex',alignItems:'center',justifyContent:'space-between',borderBottom:`1px solid ${C.line}`}}>
         <button onClick={()=>goTo('home')} style={{width:34,height:34,borderRadius:10,background:C.card,border:`1px solid ${C.line}`,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer'}}>
@@ -1492,7 +1577,7 @@ function GameScreen({ goTo, C }) {
         </button>
         <div style={{textAlign:'center'}}>
           <div style={{fontFamily:'Plus Jakarta Sans',fontWeight:800,fontSize:15,color:C.lime}}>CANT Clicker</div>
-          <div style={{fontSize:9,fontFamily:'JetBrains Mono',color:C.mute,letterSpacing:'.1em'}}>TAP TO EARN · LVL {level} · {levelName}</div>
+          <div style={{fontSize:9,fontFamily:'JetBrains Mono',color:C.mute,letterSpacing:'.1em'}}>{username ? `@${username}` : 'TAP TO EARN'} · LVL {level} · {levelName}</div>
         </div>
         <div style={{textAlign:'right'}}>
           <div style={{fontFamily:'Plus Jakarta Sans',fontWeight:800,fontSize:14,color:C.lime}}>{coins.toLocaleString()}</div>
@@ -1519,7 +1604,11 @@ function GameScreen({ goTo, C }) {
         {/* Energy bar */}
         <div style={{width:'100%',marginBottom:16}}>
           <div style={{display:'flex',justifyContent:'space-between',fontSize:10,fontFamily:'JetBrains Mono',color:C.mute,marginBottom:5}}>
-            <span>⚡ Energy</span><span>{energy}/{maxEnergy}</span>
+            <span>⚡ Energy</span>
+            <span style={{display:'flex',gap:8,alignItems:'center'}}>
+              {syncStatus && <span style={{color:'#dce87a',fontSize:9}}>{syncStatus}</span>}
+              <span>{energy}/{maxEnergy}</span>
+            </span>
           </div>
           <div style={{height:8,background:'rgba(255,255,255,.08)',borderRadius:9999,overflow:'hidden'}}>
             <div style={{height:'100%',borderRadius:9999,
